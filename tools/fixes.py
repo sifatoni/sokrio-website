@@ -138,7 +138,10 @@ new_logos = []
 for order, (i, f, b) in enumerate(LOGOS):
     base = old_by_url.get("/images/logos/" + f, {"id": i, "createdAt": "2026-12-03T00:00:00.000Z"})
     new_logos.append({**base, "name": b, "logoUrl": "/images/logos/" + f, "altText": b + " Logo", "order": order})
-if [x["logoUrl"] for x in j["logos"]] != [x["logoUrl"] for x in new_logos] or any(a.get("name") != b.get("name") for a, b in zip(j["logos"], new_logos)):
+ADMIN_OWNS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cms")   # once the admin has saved a list, the admin's list wins
+if os.path.exists(os.path.join(ADMIN_OWNS, "content-logos.json")):
+    pass
+elif [x["logoUrl"] for x in j["logos"]] != [x["logoUrl"] for x in new_logos] or any(a.get("name") != b.get("name") for a, b in zip(j["logos"], new_logos)):
     j["logos"] = new_logos
     write(fp, json.dumps(j, ensure_ascii=False, separators=(",", ":"))); REPORT.append("[5 logos] api logos.json")
 # server-rendered marquee (list shown twice for the loop)
@@ -226,7 +229,7 @@ fp = p("api", "v1", "content", "testimonials.json")
 j = json.load(open(fp, encoding="utf-8"))
 old = j["testimonials"]
 new = [{**(old[k] if k < len(old) else {}), "quote": q, "name": n, "role": r, "avatarUrl": a, "rating": 5, "order": k} for k, (q, n, r, a) in enumerate(TESTI)]
-if old != new:
+if old != new and not os.path.exists(os.path.join(ADMIN_OWNS, "content-testimonials.json")):
     j["testimonials"] = new
     write(fp, json.dumps(j, ensure_ascii=False, separators=(",", ":"))); REPORT.append("[8 testimonials] api testimonials.json")
 h = read(HOME_HTML)

@@ -21,6 +21,12 @@
       ]
     }
   ],
+  "rewrites": [
+    { "source": "/api/cms/:path*", "destination": "/api/cms?path=:path*" },
+    { "source": "/blogs/:slug", "destination": "/blogs/what-is-a-distribution-management-system-dms" },
+    { "source": "/careers/:id", "destination": "/careers/devops" },
+    { "source": "/results/:slug", "destination": "/results/sales-increase" }
+  ],
   "redirects": [
     {
       "source": "/blogs/boost-fmcg-sales-with-sokrios-advanced-analytics",

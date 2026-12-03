@@ -93,13 +93,31 @@ python -I make_zip.py
 ```
 আবার sokrio.com-এ ফেরাতে: `python -I set_domain.py https://sokrio.com`
 
+## Admin (Vercel-এ, নিজস্ব backend) — ৩ ডিসেম্বর ২০২৬
+
+Vercel-এ লাইভ সাইটের `/admin` এখন নিজের ছোট backend দিয়ে চলে: `site/api/cms.js` (Vercel function) আর `site/api/_cms/`।
+- **সেভ করলে কী হয়:** ডেটা GitHub রেপোতে একটা কমিট হয়ে যায়। Vercel তখন সাইট আবার deploy করে, **প্রায় ১ মিনিটে** লাইভ সাইটে দেখা যায়। admin-এর তালিকায় সাথে সাথেই দেখা যায়।
+- **যা কাজ করে:** Website Content (Logos, Testimonials, Awards, FAQs, Pricing, Case studies), Blog Posts, Job Openings, Media Library (ছবি/PDF আপলোড, সর্বোচ্চ ৪ MB), Settings → General (maintenance mode)।
+  - Logos/Testimonials/Awards/FAQs বদলালে নতুন homepage-এর ওই অংশও নতুন করে লেখা হয়।
+  - নতুন blog post, job বা case study-র নিজের পেজও কাজ করে (পুরোনো একটা পেজের ছাঁচ দিয়ে, `vercel.json`-এর rewrites)।
+  - Blog-এ শুধু **Published** পোস্ট সাইটে আসে। "Scheduled" নিজে থেকে প্রকাশ হয় না, সময় হলে Publish চাপতে হবে।
+- **যা কাজ করে না** (mail server বা ডাটাবেস লাগে): Inquiries, Newsletter, Notices, SEO, Users, Monitoring, Dashboard-এর সংখ্যা। এগুলো খালি দেখায়, আর সেভ করতে গেলে বার্তা দেখায়।
+- **ডেটা কোথায় থাকে:** admin-এর পুরো তালিকা `cms/*.json`-এ (প্রকাশ হয় না)। পাবলিক পেজ যা পড়ে, সেটা `site/api/v1/...json`। আপলোড করা ফাইল `site/uploads/`-এ।
+- **লগইন:** ইমেইল আর পাসওয়ার্ড রেপোতে নেই। এগুলো থাকে Vercel → Project → Settings → Environment Variables-এ:
+  - `ADMIN_EMAIL`, `ADMIN_PASSWORD`: admin লগইন
+  - `GITHUB_TOKEN`: GitHub-এর fine-grained token, শুধু এই রেপোতে "Contents: Read and write" অনুমতি সহ
+  - পাসওয়ার্ড বদলালে সবাই লগআউট হয়ে যায়। বদলানোর পর Vercel-এ Redeploy চাপতে হবে।
+- **খেয়াল রাখবেন:** admin থেকে সেভ করলে রেপোতে নতুন কমিট আসে। কম্পিউটারে কাজ করার আগে `git pull` করে নিন। আর `mirror.py` দিয়ে আবার কপি নিলে admin-এর বদলগুলো চাপা পড়তে পারে। `fixes.py` আর admin-এর লোগো/testimonial তালিকা বদলায় না, যদি `cms/` ফোল্ডারে সেগুলো থাকে।
+- **কম্পিউটারে পরীক্ষা:** `tools/cms_dev_server.js` (ফাইলের শুরুতে নিয়ম লেখা আছে)।
+- অন্য হোস্টে (Vercel ছাড়া) এই backend চলে না। সেখানে `site/portable.js`-এ `cmsApi: ""` দিন।
+
 ## যা কপি করা সম্ভব না (গুরুত্বপূর্ণ)
 
 সাইটের **দেখার অংশ** পুরোটা কপি হয়েছে। কিন্তু Sokrio-র **ব্যাকএন্ড সার্ভার আর ডাটাবেস** বাইরে থেকে কপি করা যায় না, login করলেও না। এগুলো sokrio.com-এর সার্ভারের ভেতরে চলে।
 
 তাই এই কপিতে:
 - **Contact form আর newsletter:** বার্তা পাঠায় না। বদলে লেখা দেখায় "This form is not connected yet. Please email info@sokrio.com or call 01707073175."
-- **Admin:** login স্ক্রিন খোলে, কিন্তু login হবে না। ভেতরের স্ক্রিনগুলোতে ডেটা আসবে না, আর কিছু সেভও হবে না।
+- **Admin:** Vercel ছাড়া অন্য হোস্টে login হবে না (Vercel-এ চলে, উপরের "Admin" অংশ দেখুন)।
 - **Blog, job, logo ইত্যাদি:** ৩ ডিসেম্বরের অবস্থায় আটকে থাকবে। admin থেকে নতুন কিছু যোগ করলে কপিতে আসবে না।
 
 **সমাধান: ব্যাকএন্ড চালু হলে এক লাইন বদলালেই সব চলবে।**

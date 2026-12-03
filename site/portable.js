@@ -15,6 +15,9 @@
  */
 (function () {
   var SETTINGS = {
+    // the /admin screens talk to this (the admin backend in api/cms.js, a Vercel function).
+    // "" = admin not connected (on a host without that function, e.g. plain static hosting).
+    cmsApi: "/api/cms",
     apiOrigin: "",
     offlineFormMessage: "This form is not connected yet. Please email info@sokrio.com or call 01707073175."
   };
@@ -71,6 +74,38 @@
     }
 
     if (!/^\/(admin\/)?api\//.test(x.pathname)) return realFetch(input, init);
+
+    // admin screens: everything goes to the admin backend (login, lists, saving)
+    if (SETTINGS.cmsApi && /^\/admin(\/|$)/.test(location.pathname) && /^\/api\/v1\//.test(x.pathname)) {
+      var opts = {}; for (var k in (init || {})) opts[k] = init[k];
+      opts.credentials = "same-origin";
+      return realFetch(SETTINGS.cmsApi + x.pathname.replace(/^\/api/, "") + x.search, opts);
+    }
+
+    // a blog post / job / case study added in the admin after this copy was made uses the page of an older one
+    // (see vercel.json): load the data of the address actually opened
+    var here = location.pathname.replace(/\/$/, "").split("/");
+    if (here.length === 3) {
+      var map = { blogs: /^(\/api\/v1\/posts\/public\/)[^\/]+$/, careers: /^(\/api\/v1\/jobs\/)[^\/]+$/, results: /^(\/api\/v1\/content\/case-studies\/)[^\/]+$/ };
+      if (map[here[1]] && map[here[1]].test(x.pathname)) {
+        x = toUrl(x.pathname.replace(map[here[1]], "$1" + here[2]) + x.search);
+        // ... and give the browser tab that item's own title and description
+        return realFetch(apiFile(x), { credentials: "same-origin" }).then(function (r) {
+          if (!r.ok) return json({ success: false, message: "Not found" }, 404);
+          return r.text().then(function (t) {
+            try {
+              var d = JSON.parse(t), it = d.post || d.job || d.caseStudy || {};
+              var name = it.metaTitle || it.title || it.metric;
+              if (name) document.title = it.metaTitle ? name : name + (here[1] === "careers" ? " | Sokrio Careers" : " - Sokrio");
+              var desc = it.metaDescription || it.subtitle;
+              var m = document.querySelector('meta[name="description"]');
+              if (desc && m) m.setAttribute("content", desc);
+            } catch (e) { /* keep the page's own title */ }
+            return respond(t, 200, "application/json", asked);
+          });
+        });
+      }
+    }
 
     if (method === "GET" || method === "HEAD") {
       // if a backend is connected, admin data comes live from it
