@@ -24,6 +24,7 @@ const U = require("./_cms/util");
 const A = require("./_cms/auth");
 const { makeStore } = require("./_cms/store");
 const { renderHome } = require("./_cms/home");
+const { render: renderRich } = require("./_cms/rich");
 
 const API = "site/api/v1/";
 const COLS = {
@@ -250,7 +251,8 @@ async function posts(ctx, method, id, action, body) {
   } else if (method === "DELETE" && id) next = next.filter((x) => x.id !== id);
   else throw fail(405, "Not allowed");
 
-  const pub = next.filter((x) => x.status === "PUBLISHED").sort((x, y) => String(y.publishedAt || "").localeCompare(String(x.publishedAt || "")));
+  // the admin keeps image/table codes; the website gets real HTML
+  const pub = next.filter((x) => x.status === "PUBLISHED").map((x) => ({ ...x, content: renderRich(x.content) })).sort((x, y) => String(y.publishedAt || "").localeCompare(String(x.publishedAt || "")));
   const page = (n) => ({ success: true, posts: pub.slice(0, n), pagination: { page: 1, limit: n, total: pub.length, pages: Math.max(1, Math.ceil(pub.length / n)) } });
   const files = [
     { path: "cms/posts.json", content: J({ posts: next }) },

@@ -132,6 +132,14 @@
     return Promise.resolve(json({ success: false, message: SETTINGS.offlineFormMessage }, 503));
   };
 
+  // admin blog editor: "Image" and "Table" buttons (assets/admin-editor.js), added after the page has started
+  if (SETTINGS.cmsApi && /^\/admin(\/|$)/.test(location.pathname)) {
+    var addEditorTools = function () {
+      setTimeout(function () { var s = document.createElement("script"); s.src = "/assets/admin-editor.js?v=1"; document.body.appendChild(s); }, 300);
+    };
+    if (document.readyState === "complete") addEditorTools(); else window.addEventListener("load", addEditorTools);
+  }
+
   // /_next/image?url=<file>&w=..&q=..  ->  <file>   (images rendered after page load)
   function fixImg(el) {
     ["src", "srcset"].forEach(function (a) {

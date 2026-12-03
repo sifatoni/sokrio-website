@@ -108,6 +108,7 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
   - `GITHUB_TOKEN`: GitHub-এর fine-grained token, শুধু এই রেপোতে "Contents: Read and write" অনুমতি সহ
   - পাসওয়ার্ড বদলালে সবাই লগআউট হয়ে যায়। বদলানোর পর Vercel-এ Redeploy চাপতে হবে।
 - **খেয়াল রাখবেন:** admin থেকে সেভ করলে রেপোতে নতুন কমিট আসে। কম্পিউটারে কাজ করার আগে `git pull` করে নিন। আর `mirror.py` দিয়ে আবার কপি নিলে admin-এর বদলগুলো চাপা পড়তে পারে। `fixes.py` আর admin-এর লোগো/testimonial তালিকা বদলায় না, যদি `cms/` ফোল্ডারে সেগুলো থাকে।
+- **Blog-এ ছবি আর টেবিল:** editor-এর **Image** আর **Table** বাটন (`site/assets/admin-editor.js`, portable.js লোড করে)। এগুলো লেখার মাঝে কোড বসায়, যেমন `[image src="/uploads/x.webp" width="50%" align="right" caption="..."]` আর `[table]`, `| a | b |`, `[/table]`। সেভ করার সময় backend (`site/api/_cms/rich.js`) কোডগুলোকে আসল ছবি আর টেবিল বানায়, কিন্তু admin-এ কোডই থাকে। ছবি বদলাতে চাইলে কার্সর ছবির লাইনে রেখে Image চাপুন। বাঁয়ে বা ডানে রাখা ছবি মোবাইলে পুরো চওড়া দেখায়।
 - **Vercel-এর নিয়ম:** `api` ফোল্ডারে function থাকলে Vercel সেই ফোল্ডারের অন্য ফাইল দেখায় না। তাই deploy-এর সময় `site/vercel.json`-এর buildCommand `api/v1` কপি করে `apidata/v1`-এ রাখে, আর rewrite `/api/v1/*` পাঠায় সেখানে। ফাইল সবসময় `site/api/v1`-এই বদলাবেন।
 - **কমিটের লেখক:** Vercel (ফ্রি প্ল্যান) শুধু sifatoni-র কমিট deploy করে। এই রেপোর git লেখক তাই sifatoni (noreply ইমেইল)।
 - **কম্পিউটারে পরীক্ষা:** `tools/cms_dev_server.js` (ফাইলের শুরুতে নিয়ম লেখা আছে)।
