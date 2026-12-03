@@ -218,7 +218,7 @@ TESTI = [
     ("Sokrio is, in my opinion, the best sales automation platform in Bangladesh. Within just six months, it helped us grow monthly outlet additions by 100 and improved memo generation by up to 10%.",
      "Kazi Akidul Islam", "Assistant Manager, MIS and Sales Operations, Fair Foods & Lifestyle", "/images/testimonials/kazi.webp"),
     ("We're amazed at how easily our field team adopted Sokrio. It's fast, user-friendly, and backed by a highly responsive support team. A truly market-leading solution.",
-     "Ismail Hossain", "Head of HR & Admin, Winpower Group", "/images/testimonials/ismail.webp"),
+     "Ismail Hossain", "Head of HR & Admin, Winpower Group", "/images/testimonials/ismail-hossain.webp"),
 ]
 t = read(HOME_JS)
 m = re.search(r'let y=\[\{quote:".*?\}\];function TestimonialsSection', t)
