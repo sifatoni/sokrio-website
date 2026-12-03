@@ -42,11 +42,13 @@ function githubStore(opts) {
         const head = ref.object.sha;
         const hc = await gh("/git/commits/" + head);
         const tree = [];
-        for (const f of files) {
-          if (f.content == null) { tree.push({ path: f.path, mode: "100644", type: "blob", sha: null }); continue; }
-          const buf = Buffer.isBuffer(f.content) ? f.content : Buffer.from(String(f.content), "utf8");
-          const blob = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: buf.toString("base64"), encoding: "base64" }) });
-          tree.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
+        for (let i = 0; i < files.length; i += 8) {          // upload up to 8 files at a time
+          tree.push(...await Promise.all(files.slice(i, i + 8).map(async (f) => {
+            if (f.content == null) return { path: f.path, mode: "100644", type: "blob", sha: null };
+            const buf = Buffer.isBuffer(f.content) ? f.content : Buffer.from(String(f.content), "utf8");
+            const blob = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: buf.toString("base64"), encoding: "base64" }) });
+            return { path: f.path, mode: "100644", type: "blob", sha: blob.sha };
+          })));
         }
         const nt = await gh("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: hc.tree.sha, tree }) });
         const nc = await gh("/git/commits", { method: "POST", body: JSON.stringify({ message, tree: nt.sha, parents: [head] }) });

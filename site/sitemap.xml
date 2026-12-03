@@ -1,123 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url>
-<loc>https://sokrio.com</loc>
-<lastmod>2026-10-19T14:27:57.179Z</lastmod>
-<changefreq>weekly</changefreq>
-<priority>1</priority>
-</url>
-<url>
-<loc>https://sokrio.com/blogs</loc>
-<lastmod>2026-10-19T14:27:57.201Z</lastmod>
-<changefreq>weekly</changefreq>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://sokrio.com/careers</loc>
-<lastmod>2026-10-19T14:27:57.196Z</lastmod>
-<changefreq>weekly</changefreq>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://sokrio.com/contact</loc>
-<lastmod>2026-10-19T14:27:57.207Z</lastmod>
-<changefreq>weekly</changefreq>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://sokrio.com/features</loc>
-<lastmod>2026-10-19T14:27:57.185Z</lastmod>
-<changefreq>weekly</changefreq>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://sokrio.com/pricing</loc>
-<lastmod>2026-10-19T14:27:57.189Z</lastmod>
-<changefreq>weekly</changefreq>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://sokrio.com/privacy-policy</loc>
-<lastmod>2026-10-19T14:27:57.214Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.5</priority>
-</url>
-<url>
-<loc>https://sokrio.com/refund-policy</loc>
-<lastmod>2026-10-19T14:27:57.224Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.5</priority>
-</url>
-<url>
-<loc>https://sokrio.com/results</loc>
-<lastmod>2026-10-19T14:27:57.192Z</lastmod>
-<changefreq>weekly</changefreq>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://sokrio.com/terms-and-conditions</loc>
-<lastmod>2026-10-19T14:27:57.220Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.5</priority>
-</url>
-<url>
-<loc>https://sokrio.com/use-cases</loc>
-<lastmod>2026-10-19T14:27:57.211Z</lastmod>
-<changefreq>weekly</changefreq>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://sokrio.com/results/market-visit-efficiency</loc>
-<lastmod>2026-12-03T07:54:11.042Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.7</priority>
-</url>
-<url>
-<loc>https://sokrio.com/results/shop-visit-time</loc>
-<lastmod>2026-12-03T07:54:11.042Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.7</priority>
-</url>
-<url>
-<loc>https://sokrio.com/results/ta-bill-reduction</loc>
-<lastmod>2026-12-03T07:54:11.042Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.7</priority>
-</url>
-<url>
-<loc>https://sokrio.com/results/working-efficiency</loc>
-<lastmod>2026-12-03T07:54:11.042Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.7</priority>
-</url>
-<url>
-<loc>https://sokrio.com/results/sales-increase</loc>
-<lastmod>2026-12-03T07:54:11.042Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.7</priority>
-</url>
-<url>
-<loc>https://sokrio.com/blogs/what-is-a-distribution-management-system-dms</loc>
-<lastmod>2026-12-01T05:49:58.593Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.7</priority>
-</url>
-<url>
-<loc>https://sokrio.com/dms</loc>
-<lastmod>2026-12-03T08:58:10.000Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.9</priority>
-</url>
-<url>
-<loc>https://sokrio.com/executive-intelligence</loc>
-<lastmod>2026-12-03T08:58:10.000Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.9</priority>
-</url>
-<url>
-<loc>https://sokrio.com/sokrio-radar</loc>
-<lastmod>2026-12-03T08:58:10.000Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.9</priority>
-</url>
+  <url><loc>https://sokrio.com/</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://sokrio.com/dms</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://sokrio.com/executive-intelligence</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://sokrio.com/sokrio-radar</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://sokrio.com/features</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://sokrio.com/use-cases</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://sokrio.com/pricing</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://sokrio.com/results</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://sokrio.com/blogs</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://sokrio.com/careers</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sokrio.com/contact</loc><lastmod>2026-12-03</lastmod><changefreq>yearly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sokrio.com/privacy-policy</loc><lastmod>2026-12-03</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://sokrio.com/refund-policy</loc><lastmod>2026-12-03</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://sokrio.com/terms-and-conditions</loc><lastmod>2026-12-03</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://sokrio.com/blogs/what-is-a-distribution-management-system-dms</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sokrio.com/results/market-visit-efficiency</loc><lastmod>2026-11-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sokrio.com/results/shop-visit-time</loc><lastmod>2026-11-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sokrio.com/results/ta-bill-reduction</loc><lastmod>2026-11-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sokrio.com/results/working-efficiency</loc><lastmod>2026-11-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sokrio.com/results/sales-increase</loc><lastmod>2026-11-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sokrio.com/careers/devops</loc><lastmod>2026-10-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sokrio.com/careers/customer-support-trainee</loc><lastmod>2026-10-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sokrio.com/careers/ui-ux-developer</loc><lastmod>2026-10-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://sokrio.com/careers/business-development-executive</loc><lastmod>2026-10-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>

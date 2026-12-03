@@ -101,7 +101,7 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
   - Logos/Testimonials/Awards/FAQs বদলালে নতুন homepage-এর ওই অংশও নতুন করে লেখা হয়।
   - নতুন blog post, job বা case study-র নিজের পেজও কাজ করে (পুরোনো একটা পেজের ছাঁচ দিয়ে, `vercel.json`-এর rewrites)।
   - Blog-এ শুধু **Published** পোস্ট সাইটে আসে। "Scheduled" নিজে থেকে প্রকাশ হয় না, সময় হলে Publish চাপতে হবে।
-- **যা কাজ করে না** (mail server বা ডাটাবেস লাগে): Inquiries, Newsletter, Notices, SEO, Users, Monitoring, Dashboard-এর সংখ্যা। এগুলো খালি দেখায়, আর সেভ করতে গেলে বার্তা দেখায়।
+- **যা কাজ করে না** (mail server বা ডাটাবেস লাগে): Inquiries, Newsletter, Notices, Users, Monitoring, Dashboard-এর সংখ্যা। এগুলো খালি দেখায়, আর সেভ করতে গেলে বার্তা দেখায়।
 - **ডেটা কোথায় থাকে:** admin-এর পুরো তালিকা `cms/*.json`-এ (প্রকাশ হয় না)। পাবলিক পেজ যা পড়ে, সেটা `site/api/v1/...json`। আপলোড করা ফাইল `site/uploads/`-এ।
 - **লগইন:** ইমেইল আর পাসওয়ার্ড রেপোতে নেই। এগুলো থাকে Vercel → Project → Settings → Environment Variables-এ:
   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`: admin লগইন
@@ -111,6 +111,15 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
 - **Blog-এ ছবি আর টেবিল:** editor-এর **Image** আর **Table** বাটন (`site/assets/admin-editor.js`, portable.js লোড করে)। এগুলো লেখার মাঝে কোড বসায়, যেমন `[image src="/uploads/x.webp" width="50%" align="right" caption="..."]` আর `[table]`, `| a | b |`, `[/table]`। সেভ করার সময় backend (`site/api/_cms/rich.js`) কোডগুলোকে আসল ছবি আর টেবিল বানায়, কিন্তু admin-এ কোডই থাকে। ছবি বদলাতে চাইলে কার্সর ছবির লাইনে রেখে Image চাপুন। বাঁয়ে বা ডানে রাখা ছবি মোবাইলে পুরো চওড়া দেখায়।
 - **Vercel-এর নিয়ম:** `api` ফোল্ডারে function থাকলে Vercel সেই ফোল্ডারের অন্য ফাইল দেখায় না। তাই deploy-এর সময় `site/vercel.json`-এর buildCommand `api/v1` কপি করে `apidata/v1`-এ রাখে, আর rewrite `/api/v1/*` পাঠায় সেখানে। ফাইল সবসময় `site/api/v1`-এই বদলাবেন।
 - **কমিটের লেখক:** Vercel (ফ্রি প্ল্যান) শুধু sifatoni-র কমিট deploy করে। এই রেপোর git লেখক তাই sifatoni (noreply ইমেইল)।
+- **SEO (Admin → SEO Settings):** `site/api/_cms/seo.js`, সেটিং থাকে `cms/seo.json`-এ।
+  - **Global SEO:** ডিফল্ট টাইটেল, বিবরণ, keywords, শেয়ার ছবি (`/images/og/sokrio-share.png`, `tools/make_share_images.py` দিয়ে বানানো) আর X handle (খালি রাখলে বসে না)। যে পেজে নিজের মান নেই, সেখানে এগুলো বসে।
+  - **Page-by-Page:** ১৪টা মূল পেজের টাইটেল, বিবরণ, keywords, শেয়ার ছবি আর noindex। ঘর খালি রাখলে পেজের আগের মান থাকে।
+  - **Sitemap Manager / Robots.txt:** `site/sitemap.xml` আর `site/robots.txt` নতুন করে লেখা হয়। Blog post, case study আর খোলা চাকরি sitemap-এ নিজে থেকে যোগ হয়।
+  - প্রতিটা পেজে canonical, Open Graph/Twitter ট্যাগ আর structured data (JSON-LD: Organization, WebSite, SoftwareApplication, BlogPosting, JobPosting, Article, Breadcrumb) বসে।
+  - Blog post, job বা case study সেভ করলে সেটার পেজের ট্যাগ (নিজের টাইটেল, বিবরণ, ছবি) আর sitemap নিজে থেকে বদলায়। নতুন হলে পুরোনো একটা পেজের কপি দিয়ে তার নিজের পেজ তৈরি হয় (`<meta name="sokrio-page" content="generated">` চিহ্নসহ)। মুছলে সেই কপিও মুছে যায়।
+  - পুরোনো (Next.js) পেজে `<head>`-এর মান পেজের ভেতরের স্ক্রিপ্টেও থাকে। দুটো একসাথে বদলানো হয়, তাই পেজে কোনো error আসে না।
+  - Python টুল দিয়ে পেজ আবার বানালে শেষে `node tools/apply_seo.js` চালান। না হলে SEO ট্যাগ হারিয়ে যাবে।
+- **ক্যাশ (গতি):** `vercel.json`-এ `/assets/new` আর `/uploads` এক বছর ক্যাশ হয় (নাম বদলায় বলে নিরাপদ)। `/images` এক দিন। একই নামে ছবি বদলালে সর্বোচ্চ এক দিন পুরোনোটা দেখা যেতে পারে।
 - **কম্পিউটারে পরীক্ষা:** `tools/cms_dev_server.js` (ফাইলের শুরুতে নিয়ম লেখা আছে)।
 - অন্য হোস্টে (Vercel ছাড়া) এই backend চলে না। সেখানে `site/portable.js`-এ `cmsApi: ""` দিন।
 
@@ -173,6 +182,7 @@ python -I fill_missing.py
 python -I fixes.py
 python -I newdesign.py
 python -I make_redirects.py
+node apply_seo.js
 python -I make_zip.py
 ```
 শুধু Python 3 লাগে, আলাদা কিছু ইনস্টল করতে হয় না।

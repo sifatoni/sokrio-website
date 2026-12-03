@@ -2,6 +2,11 @@
   "buildCommand": "rm -rf apidata && mkdir apidata && cp -r api/v1 apidata/v1",
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "api/cms.js": {
+      "maxDuration": 60
+    }
+  },
   "headers": [
     {
       "source": "/_next/static/(.*)",
@@ -20,14 +25,87 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/assets/new/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/uploads/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/public/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/favicon.ico",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
     }
   ],
   "rewrites": [
-    { "source": "/api/cms/:path*", "destination": "/api/cms?path=:path*" },
-    { "source": "/api/v1/:path*", "destination": "/apidata/v1/:path*" },
-    { "source": "/blogs/:slug", "destination": "/blogs/what-is-a-distribution-management-system-dms" },
-    { "source": "/careers/:id", "destination": "/careers/devops" },
-    { "source": "/results/:slug", "destination": "/results/sales-increase" }
+    {
+      "source": "/api/cms/:path*",
+      "destination": "/api/cms?path=:path*"
+    },
+    {
+      "source": "/api/v1/:path*",
+      "destination": "/apidata/v1/:path*"
+    },
+    {
+      "source": "/blogs/:slug",
+      "destination": "/blogs/what-is-a-distribution-management-system-dms"
+    },
+    {
+      "source": "/careers/:id",
+      "destination": "/careers/devops"
+    },
+    {
+      "source": "/results/:slug",
+      "destination": "/results/sales-increase"
+    }
   ],
   "redirects": [
     {

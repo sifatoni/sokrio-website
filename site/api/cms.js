@@ -14,8 +14,8 @@
  *   GITHUB_REPO, GITHUB_BRANCH    optional (default: the repo/branch Vercel deploys from)
  *   AUTH_SECRET                   optional extra secret for login tokens
  * Works in the admin: Content (Logos, Testimonials, Awards, FAQs, Pricing, Case studies), Blog, Jobs, Media,
- * Settings -> General (maintenance mode). Not here (need a mail server or a database): Inquiries, Newsletter,
- * Notices, SEO, Users, Monitoring, Dashboard numbers.
+ * Settings -> General (maintenance mode), SEO (page titles/descriptions, share picture, sitemap, robots.txt).
+ * Not here (need a mail server or a database): Inquiries, Newsletter, Notices, Users, Monitoring, Dashboard numbers.
  */
 "use strict";
 const path = require("path");
@@ -25,6 +25,7 @@ const A = require("./_cms/auth");
 const { makeStore } = require("./_cms/store");
 const { renderHome } = require("./_cms/home");
 const { render: renderRich } = require("./_cms/rich");
+const SEO = require("./_cms/seo");
 
 const API = "site/api/v1/";
 const COLS = {
@@ -35,7 +36,7 @@ const COLS = {
   "case-studies": { key: "caseStudies", activeOnly: true, detail: { dir: API + "content/case-studies/", key: "caseStudy" } }
 };
 const NOT_HERE = "This part of the admin does not work on this copy of the site (it needs a mail server or a database). " +
-  "Content, Blog, Jobs, Media and Settings > General work.";
+  "Content, Blog, Jobs, Media, SEO and Settings > General work.";
 
 function fail(status, message) { const e = new Error(message); e.status = status; return e; }
 
@@ -103,6 +104,7 @@ async function route_(ctx, method, seg, body) {
   if (a === "posts") return posts(ctx, method, b, c, body);
   if (a === "media") return media(ctx, method, b, body);
   if (a === "settings" && b === "site") return siteSettings(ctx, method, body);
+  if (a === "seo") return seo(ctx, method, b, body);
   if (a === "dashboard") return { success: true, stats: null, data: [] };
   if (a === "system" && b === "health") return { success: true, status: "ok", database: { status: "not used" }, uptime: 0 };
   if (method === "GET") return { success: true, items: [], campaigns: [], subscribers: [], notices: [], inquiries: [], logs: [], users: [], roles: [], allPermissions: [], pages: [], seo: null, pagination: { page: 1, limit: 50, total: 0, pages: 0 } };
@@ -154,6 +156,8 @@ async function collection(ctx, name, method, id, body) {
     items.filter((x) => x.slug && !keep.has(x.slug)).forEach((x) => files.push({ path: C.detail.dir + x.slug + ".json", content: null }));
   }
   if (C.home) files.push(await homeFile(ctx, { [name]: next }));
+  if (name === "case-studies") files.push(...await seoFiles(ctx, { cases: next },
+    [item && item.slug, ...items.filter((x) => item ? x.id === item.id : x.id === id).map((x) => x.slug)].filter(Boolean).map((sl) => "/results/" + sl)));
   await ctx.store.commit(files.filter(Boolean), "Admin: " + method.toLowerCase().replace("post", "add").replace("put", "edit") + " " + name);
   return { success: true, [C.detail ? C.detail.key : name.replace(/s$/, "")]: item, message: "Saved. The website updates in about a minute." };
 }
@@ -223,6 +227,7 @@ async function jobs(ctx, method, id, body) {
   ];
   shown.forEach((x) => files.push({ path: API + "jobs/" + x.id + ".json", content: J({ success: true, job: x }) }));
   list.filter((x) => !shown.some((s) => s.id === x.id)).forEach((x) => files.push({ path: API + "jobs/" + x.id + ".json", content: null }));
+  files.push(...await seoFiles(ctx, { jobs: next }, ["/careers/" + (id || job.id)]));
   await ctx.store.commit(files, "Admin: " + (method === "DELETE" ? "delete" : "save") + " job " + (id || job.id));
   return { success: true, job, message: "Saved. The website updates in about a minute." };
 }
@@ -264,6 +269,7 @@ async function posts(ctx, method, id, action, body) {
   ];
   pub.forEach((x) => files.push({ path: API + "posts/public/" + x.slug + ".json", content: J({ success: true, post: x }) }));
   list.filter((x) => x.slug && !pub.some((p) => p.slug === x.slug)).forEach((x) => files.push({ path: API + "posts/public/" + x.slug + ".json", content: null }));
+  files.push(...await seoFiles(ctx, { posts: next }, [post && post.slug, ...list.filter((x) => x.id === id).map((x) => x.slug)].filter(Boolean).map((sl) => "/blogs/" + sl)));
   await ctx.store.commit(files, "Admin: " + (method === "DELETE" ? "delete" : "save") + " blog post " + ((post && post.slug) || id));
   return { success: true, post, message: "Saved. The website updates in about a minute." };
 }
@@ -335,4 +341,52 @@ async function siteSettings(ctx, method, body) {
     { path: API + "system/maintenance.json", content: J(maint) }
   ], "Admin: site settings");
   return { success: true, siteConfig: next, message: "Saved. The website updates in about a minute." };
+}
+
+// ---------- SEO (Admin -> SEO)
+// GET/PUT /seo          site-wide settings + robots.txt
+// GET/PUT /seo/pages    one page (object) or the sitemap table (array of all pages)
+async function seo(ctx, method, sub, body) {
+  const rb = ctx.store.readBuf;
+  const s = await SEO.loadSettings(rb);
+  if (method === "GET") {
+    const a = SEO.forAdmin(s);
+    return sub === "pages" ? { success: true, pages: a.pages } : { success: true, seo: a.global };
+  }
+  if (method !== "PUT") throw fail(405, "Not allowed");
+  let msg;
+  if (sub === "pages") {
+    const list = Array.isArray(body) ? body : Array.isArray(body.pages) ? body.pages : [body];
+    for (const b of list) {
+      const i = s.pages.findIndex((p) => p.path === b.path);
+      if (i < 0) throw fail(404, "Unknown page " + b.path);
+      const old = s.pages[i], next = SEO.cleanPage(b, old);
+      const same = ["title", "description", "keywords", "ogImage", "noIndex", "sitemapInclude", "sitemapPriority", "changeFreq"].every((k) => next[k] === old[k]);
+      s.pages[i] = same ? old : next;
+    }
+    msg = list.length === 1 ? "SEO for " + list[0].path : "sitemap";
+  } else {
+    s.global = SEO.cleanGlobal(body, s.global);
+    msg = "site-wide SEO";
+  }
+  const items = await SEO.loadItems(rb);
+  const r = await SEO.build(rb, s, items, sub === "pages" ? { only: new Set(s.pages.map((p) => p.path)) } : {});
+  await ctx.store.commit([{ path: "cms/seo.json", content: JSON.stringify(s, null, 1) }, ...r.files], "Admin: " + msg);
+  const a = SEO.forAdmin(s);
+  return { success: true, seo: a.global, pages: a.pages, warnings: r.warn, message: "Saved. The website updates in about a minute." };
+}
+
+// page tags + sitemap after a blog post / job / case study is saved
+async function seoFiles(ctx, changed, paths) {
+  try {
+    const rb = ctx.store.readBuf;
+    const s = await SEO.loadSettings(rb);
+    const all = { ...(await SEO.loadItems(rb)), ...Object.fromEntries(Object.entries(SEO.shown(changed)).filter(([k]) => changed[k])) };
+    const live = new Set([...all.posts.map((x) => "/blogs/" + x.slug), ...all.jobs.map((x) => "/careers/" + x.id), ...all.cases.map((x) => "/results/" + x.slug)]);
+    const r = await SEO.build(rb, s, all, { only: new Set(paths), gone: paths.filter((p) => !live.has(p)) });
+    return r.files;
+  } catch (e) {
+    console.error("SEO update skipped:", e);   // never block a save because of SEO tags
+    return [];
+  }
 }
