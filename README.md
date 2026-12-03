@@ -108,6 +108,8 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
   - `GITHUB_TOKEN`: GitHub-এর fine-grained token, শুধু এই রেপোতে "Contents: Read and write" অনুমতি সহ
   - পাসওয়ার্ড বদলালে সবাই লগআউট হয়ে যায়। বদলানোর পর Vercel-এ Redeploy চাপতে হবে।
 - **খেয়াল রাখবেন:** admin থেকে সেভ করলে রেপোতে নতুন কমিট আসে। কম্পিউটারে কাজ করার আগে `git pull` করে নিন। আর `mirror.py` দিয়ে আবার কপি নিলে admin-এর বদলগুলো চাপা পড়তে পারে। `fixes.py` আর admin-এর লোগো/testimonial তালিকা বদলায় না, যদি `cms/` ফোল্ডারে সেগুলো থাকে।
+- **Vercel-এর নিয়ম:** `api` ফোল্ডারে function থাকলে Vercel সেই ফোল্ডারের অন্য ফাইল দেখায় না। তাই deploy-এর সময় `site/vercel.json`-এর buildCommand `api/v1` কপি করে `apidata/v1`-এ রাখে, আর rewrite `/api/v1/*` পাঠায় সেখানে। ফাইল সবসময় `site/api/v1`-এই বদলাবেন।
+- **কমিটের লেখক:** Vercel (ফ্রি প্ল্যান) শুধু sifatoni-র কমিট deploy করে। এই রেপোর git লেখক তাই sifatoni (noreply ইমেইল)।
 - **কম্পিউটারে পরীক্ষা:** `tools/cms_dev_server.js` (ফাইলের শুরুতে নিয়ম লেখা আছে)।
 - অন্য হোস্টে (Vercel ছাড়া) এই backend চলে না। সেখানে `site/portable.js`-এ `cmsApi: ""` দিন।
 
