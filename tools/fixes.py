@@ -216,7 +216,7 @@ TESTI = [
     ("Sokrio's team connects deeply with our field challenges and solves them with care and precision. Their responsiveness and commitment to future-focused improvements truly set them apart.",
      "Syed Jahangir Alam", "Sales Admin and GTM, Bangladesh Edible Oil Ltd.", "/images/testimonials/syed-jahangir-alam.webp"),
     ("Sokrio is, in my opinion, the best sales automation platform in Bangladesh. Within just six months, it helped us grow monthly outlet additions by 100 and improved memo generation by up to 10%.",
-     "Kazi Akidul Islam", "Assistant Manager, MIS and Sales Operations, Fair Foods & Lifestyle", "/images/testimonials/kazi.webp"),
+     "Kazi Akidul Islam", "Assistant Manager, MIS and Sales Operations, Fair Foods & Lifestyle", "/images/testimonials/kazi-akidul-islam.webp"),
     ("We're amazed at how easily our field team adopted Sokrio. It's fast, user-friendly, and backed by a highly responsive support team. A truly market-leading solution.",
      "Ismail Hossain", "Head of HR & Admin, Winpower Group", "/images/testimonials/ismail-hossain.webp"),
 ]
