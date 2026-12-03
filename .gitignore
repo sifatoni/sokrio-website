@@ -1,0 +1,6 @@
+# upload zip is rebuilt by tools/make_zip.py
+sokrio-site-upload.zip
+__pycache__/
+.vercel/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,4 @@
+# Permanent (301) redirects for the copy:  <old path>  <new path>
+# Used by fixes.py (redirect pages, .htaccess, vercel.json) and make_redirects.py (_redirects).
+/blogs/boost-fmcg-sales-with-sokrios-advanced-analytics  /blogs/what-is-a-distribution-management-system-dms
+/blogs/smarter-sales-with-sokrios-market-basket-analysis  /blogs

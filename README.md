@@ -1,0 +1,167 @@
+# sokrio.com — পোর্টেবল কপি
+
+কপি করা হয়েছে: ৩ ডিসেম্বর ২০২৬, live sokrio.com থেকে।
+এই কপি যেকোনো ডোমেইন ও হোস্টিং-এ আপলোড করে লাইভ করা যায়। এর জন্য কোনো সার্ভার কোড, ডাটাবেস বা Node.js লাগে না।
+
+## ভেতরে কী আছে
+
+| ফোল্ডার / ফাইল | কী |
+|---|---|
+| `site/` | পুরো ওয়েবসাইট। হোস্টিং-এ এই ফোল্ডারের **ভেতরের সবকিছু** আপলোড করবেন। |
+| `sokrio-site-upload.zip` | `site/`-এর সবকিছু এক zip-এ, cPanel-এ সরাসরি আপলোড করার জন্য। |
+| `Open Sokrio Copy.bat` | ডাবল-ক্লিক করলে নিজের কম্পিউটারে http://localhost:8080 -এ সাইটটা খুলবে। |
+| `tools/` | কপি আবার তাজা করা, ডোমেইন বদলানো আর zip বানানোর স্ক্রিপ্ট। |
+| `mirror-log.json` | কোন কোন পেজ, ফাইল আর ডেটা কপি হয়েছে তার তালিকা। |
+
+**নতুন ডিজাইন:** Home পেজ নতুন ডিজাইনের। নতুন ৩টা পেজও আছে: `/dms`, `/executive-intelligence`, `/sokrio-radar`। বিস্তারিত নিচে "নতুন ডিজাইন" অংশে।
+
+**পাবলিক সাইট:** ৩২টা পেজ। Home, Features, Use Cases, Pricing, Results আর তার ৫টা কেস স্টাডি, Blogs আর ৯টা পোস্ট, Careers আর ৪টা চাকরি, Contact, Privacy, Terms, Refund, আর 404 পেজ।
+সাথে সব ছবি, ফন্ট আর স্ক্রিপ্ট, আর সাইট যেসব ডেটা API থেকে আনে (লোগো, testimonial, award, FAQ, pricing, blog, job, case study)।
+
+**Admin (`/admin`):** ১৪টা স্ক্রিনের ফ্রন্টএন্ড: login, dashboard, blog, blog editor, content, inquiries, jobs, media, newsletter, notices, SEO আর ৩টা settings পেজ।
+
+## নতুন ডিজাইন (৩ ডিসেম্বর ২০২৬)
+
+| পেজ | ঠিকানা | কোথা থেকে |
+|---|---|---|
+| Homepage (নতুন) | `/` | `Sokrio - Homepage Redesign.html` |
+| Sokrio DMS (নতুন পেজ) | `/dms` | `Sokrio - DMS.html` |
+| Executive Intelligence (নতুন পেজ) | `/executive-intelligence` | `Sokrio---Executive-Intelligence-Radar-Pages/index.html` |
+| Sokrio Radar (নতুন পেজ) | `/sokrio-radar` | একই ফাইল |
+
+- **বাকি পেজ:** Features, Use Cases, Pricing, Results, Blogs, Careers, Contact, policy, 404 আর admin আগের ডিজাইনেই আছে।
+- **Other Services মেনু:** পুরোনো পেজগুলোর হেডারে Pricing-এর পরে "Other Services" মেনু যোগ হয়েছে, মোবাইল মেনুতেও। এতে Sokrio DMS, Executive Intelligence আর Sokrio Radar আছে। মেনুর লেখা বদলাতে `site/assets/other-services.js`-এর `ITEMS` দেখুন।
+- **মোবাইল:** সব পেজ ৩২০, ৩৬০, ৩৭৫, ৪১৪ আর ৭৬৮px চওড়া স্ক্রিনে পরীক্ষা করা হয়েছে (৩ ডিসেম্বর)। কিছু পাশে বেরিয়ে যায় না, কোনো লেখা অন্য কিছুর ওপর পড়ে না। নতুন ডিজাইনের ঠিক করাগুলো ডিজাইন ফাইলেই করা, তাই আবার বানালেও থাকবে। পুরোনো পেজের মোবাইল মেনুর পেছনের রং এখন পুরো গাঢ়, যাতে পেজের লেখা ভেতর দিয়ে দেখা না যায় (`other-services.js`)।
+- **পেজ থেকে পেজে:** পুরোনো পেজের লোগোতে ক্লিক করলে নতুন homepage খোলে, আর নতুন পেজের মেনু থেকে পুরোনো পেজগুলোতে যাওয়া যায়।
+- **Light/dark:** একবার বেছে নিলে নতুন-পুরোনো সব পেজে সেটাই থাকে।
+- **ছবি:** নতুন ডিজাইনের ছবিগুলো আলাদা ফাইল হিসেবে আছে, `site/assets/new/`-এ।
+- **পুরোনো homepage:** মুছে ফেলা হয়নি, `tools/backup/`-এ রাখা আছে। এটা সাইটে দেখা যায় না।
+- **sitemap.xml:** নতুন ৩টা পেজ যোগ করা হয়েছে। নতুন পেজগুলোর canonical লিংকও `set_domain.py` দিয়ে নতুন ডোমেইনে বদলায়।
+
+**Admin-এর সাথে সম্পর্ক:**
+- নতুন homepage-এর ৪টা অংশ admin-এর **Content** থেকে আসে: **Logos, Testimonials, Awards, FAQs**। ডেটা থাকে `site/api/v1/content/*.json`-এ। পুরোনো পেজগুলোও এই ডেটাই পড়ে।
+  - `newdesign.py` চালালে এই ডেটা দিয়ে homepage বানানো হয়। তাই পেজে আলাদা কিছু লোড করতে হয় না, আর backend ছাড়াও চলে।
+  - সাজানোর ক্রম admin-এর `order` অনুযায়ী। FAQ-এর মধ্যে শুধু Active গুলো দেখায়, আর প্রথমটা খোলা থাকে।
+  - লোগোর সাইজ ছবির মাপ দেখে নিজে থেকে ঠিক হয়, যাতে চওড়া আর লম্বা লোগো একই রকম ভারী দেখায়।
+  - **Award-এর Title এভাবে লিখবেন:** `নাম — কী জিতেছে (সাল)`। যেমন `Shark Tank Bangladesh — Deal winner (2024)`। ছবির নাম `-white` দিয়ে শেষ হলে (যেমন `award-bangabandhu-white.webp`) কার্ডের পেছনে সাদা ব্যাকগ্রাউন্ড আসে।
+  - কোনো তালিকা খালি থাকলে সেই অংশ ডিজাইনের মতোই থাকে।
+  - ৩ ডিসেম্বর এই ৪টা তালিকায় নতুন ডিজাইনের কনটেন্ট বসানো হয়েছে (১৫টা লোগো, ৩টা testimonial, ৫টা award, ৫টা FAQ)। আগের ফাইলগুলো `tools/backup/`-এ রাখা আছে।
+  - **খেয়াল রাখবেন:** লাইভ sokrio.com-এর admin-এ এখনো পুরোনো তালিকা আছে। `mirror.py` দিয়ে আবার কপি নিলে পুরোনো তালিকা চলে আসবে। লাইভ admin-এ এই ৪টা তালিকা একবার ঠিক করে নিন।
+  - `fixes.py` এখনো লোগো আর testimonial-এর তালিকা নিজে বসায় (লাইভ admin-এর ভুল লোগো ঠিক করতে)। লাইভ admin ঠিক হয়ে গেলে `fixes.py`-এর item 5 আর 8 বাদ দিলেই admin-এর তালিকা সরাসরি ব্যবহার হবে।
+- admin-এর বাকি Content (Pricing, Case studies), Blog আর Jobs পুরোনো পেজগুলোতে আগের মতোই কাজ করে। যেমন Pricing, Results, Blogs আর Careers।
+- admin-এর SEO অংশ নতুন ৪টা পেজের টাইটেল বা বিবরণ বদলায় না। সেগুলো ডিজাইন ফাইলে আছে।
+
+**নতুন ডিজাইনে কিছু বদলালে:**
+1. ডিজাইন ফাইলটা আবার বানান।
+2. চালান:
+   ```
+   cd tools
+   python -I newdesign.py
+   python -I make_zip.py
+   ```
+
+## যাচাই যা করা হয়েছে
+
+- সব পেজ কপি থেকে খুলে দেখা হয়েছে: কোনো ফাইল বাদ নেই, কোনো ছবি ভাঙা নেই, কোনো স্ক্রিপ্ট এরর নেই।
+- Home, Blogs, Careers, Results, Pricing আর একটা job পেজের লেখা live sokrio.com-এর সাথে অক্ষরে অক্ষরে মিলিয়ে দেখা হয়েছে, পুরোপুরি এক।
+- Contact পেজ আর admin login পাশাপাশি স্ক্রিনশট নিয়ে মেলানো হয়েছে, হুবহু এক।
+- লাইভ সাইটে যে জিনিসগুলো নিজেই "not found" দেয় (যেমন পুরনো blog পোস্টের API ডেটা), কপিও ঠিক সেই উত্তরই দেয়।
+
+## হোস্টিং-এ লাইভ করা
+
+### cPanel / shared hosting (Apache)
+1. cPanel → File Manager → `public_html` খুলুন।
+2. `sokrio-site-upload.zip` আপলোড করে **Extract** করুন।
+3. হয়ে গেল। `.htaccess` ফাইলটা আগে থেকেই আছে। এটা `/blogs`-এর মতো URL ঠিক sokrio.com-এর মতো রাখে।
+   (File Manager-এ "Show hidden files" চালু করলে `.htaccess` দেখা যাবে।)
+
+### Vercel
+`site/` ফোল্ডারে গিয়ে চালান: `npx vercel --prod`। `vercel.json` আগে থেকেই আছে।
+
+### Netlify / Cloudflare Pages
+`site/` ফোল্ডারটা drag-and-drop করুন। `_redirects` ফাইলটা আগে থেকেই আছে।
+
+### নিজের VPS (nginx)
+`tools/nginx.conf.example` দেখুন।
+
+### অন্য ডোমেইনে বসালে
+Google-এর জন্য canonical লিংক, social share ট্যাগ, sitemap আর robots.txt নতুন ডোমেইনে বদলাতে চালান:
+```
+cd tools
+python -I set_domain.py https://www.newdomain.com
+python -I make_zip.py
+```
+আবার sokrio.com-এ ফেরাতে: `python -I set_domain.py https://sokrio.com`
+
+## যা কপি করা সম্ভব না (গুরুত্বপূর্ণ)
+
+সাইটের **দেখার অংশ** পুরোটা কপি হয়েছে। কিন্তু Sokrio-র **ব্যাকএন্ড সার্ভার আর ডাটাবেস** বাইরে থেকে কপি করা যায় না, login করলেও না। এগুলো sokrio.com-এর সার্ভারের ভেতরে চলে।
+
+তাই এই কপিতে:
+- **Contact form আর newsletter:** বার্তা পাঠায় না। বদলে লেখা দেখায় "This form is not connected yet. Please email info@sokrio.com or call 01707073175."
+- **Admin:** login স্ক্রিন খোলে, কিন্তু login হবে না। ভেতরের স্ক্রিনগুলোতে ডেটা আসবে না, আর কিছু সেভও হবে না।
+- **Blog, job, logo ইত্যাদি:** ৩ ডিসেম্বরের অবস্থায় আটকে থাকবে। admin থেকে নতুন কিছু যোগ করলে কপিতে আসবে না।
+
+**সমাধান: ব্যাকএন্ড চালু হলে এক লাইন বদলালেই সব চলবে।**
+1. ডেভেলপারের কাছ থেকে ব্যাকএন্ডের সোর্স কোড আর ডাটাবেস export নিন। ব্যাকএন্ড একটা Node.js API, যার উত্তরের ধরন Fastify-র মতো।
+2. সেটা নতুন সার্ভারে চালান। সেই সার্ভারকে নতুন ডোমেইন থেকে আসা request গ্রহণ করতে বলুন (CORS)।
+3. `site/portable.js` খুলে উপরের `apiOrigin: ""`-এ ব্যাকএন্ডের ঠিকানা দিন, যেমন `apiOrigin: "https://api.newdomain.com"`।
+
+তাহলে contact form, newsletter আর admin login আবার কাজ করবে।
+
+> **নোট:** live sokrio.com-এর API এখন অন্য ডোমেইন থেকে আসা request ফিরিয়ে দেয় ("Not allowed by CORS")। তাই শুধু `apiOrigin: "https://sokrio.com"` দিলে চলবে না, যতক্ষণ না সার্ভারে নতুন ডোমেইনটা অনুমতির তালিকায় যোগ করা হয়।
+
+## website.docx-এর সংশোধন (৩ ডিসেম্বর ২০২৬)
+
+এই কপিতে `tools/fixes.py` দিয়ে নিচের সংশোধনগুলো করা আছে। live sokrio.com-এ এগুলো এখনো আগের মতোই আছে।
+
+1. **Pricing:** তিনটা প্যাকেজেরই ট্যাগলাইন নতুন।
+2. **Footer:** সব পেজে Facebook, LinkedIn আর YouTube-এর আসল লিংক।
+3. **Features পেজের carousel:** প্রতি ৪.৫ সেকেন্ডে নিয়মিত বদলায়, মাউস রাখলেও থামে না। ডটে ক্লিক করলে সময় আবার শুরু থেকে গোনে।
+4. **Trusted by Leading Brands:** ব্যানার ছবি, Ispahani আর দ্বিতীয় Romania সরানো হয়েছে। বাকি লোগোগুলোর নাম ঠিক করা হয়েছে।
+5. **SFA:** Promotion Management আর Order Capture-এর জায়গায় TA/DA Allowance Management আর Field Force Tracking, নতুন আইকনসহ।
+6. **App download:** স্ক্যান করা যায় এমন আসল QR কোড আর ক্লিক করা যায় এমন Google Play বাটন। Sokrio App (SR আর Manager) এক লিংকে, Retail App (Smart Retailer) আলাদা লিংকে।
+7. **Testimonial:** নকলগুলোর বদলে ৩টা আসল testimonial, ছবিসহ (BEOL, Fair Foods & Lifestyle, Winpower)।
+8. **Contact পেজ:** অফিসের Google Map যোগ হয়েছে।
+
+**Blog:** শুধু CMS-এর পোস্ট দেখায়, প্রতিটা লিংকে সঠিক আর্টিকেল খোলে, না থাকা পোস্টে 404 আসে। পুরোনো দুটো লিংক redirect হয় (`tools/redirects.txt`)।
+
+## পুরো সাইটের বাগ ফিক্স (৩ ডিসেম্বর ২০২৬)
+
+এগুলোও `tools/fixes.py`-এর অংশ ১১-তে আছে। live sokrio.com-এ এখনো আগের মতোই আছে।
+
+1. **Privacy Policy:** আগে WordPress-এর নমুনা লেখা ("Suggested text: ...") দেখাত। আসল "SOKRIO Data Privacy Policy" ভুল করে Refund Policy পেজের নিচে ছিল। এখন সেটা Privacy Policy পেজে আছে, Refund পেজে শুধু refund-এর অংশ।
+2. **পেজের টাইটেল:** ৮টা পেজের টাইটেলে "| Sokrio | Sokrio" দুবার ছিল, Features-এও। ঠিক করা হয়েছে।
+3. **চাকরির পেজ:** ৪টারই টাইটেল ছিল "Join Our Team"। এখন প্রতিটায় নিজের পদের নাম আর বিবরণ (যেমন "DevOps Engineer | Sokrio Careers")।
+4. **Pricing:** পেজে কোনো H1 ছিল না। মূল হেডিংটা এখন H1, দেখতে আগের মতোই।
+5. **Homepage-এর সংখ্যা:** Mapped Outlets 1M+ → 2M+, Annual Invoices 14M+ → 17M+ (Sokrio deck, সেপ্টেম্বর ২০২৬)।
+6. **App download ট্যাব:** "SR App" আর "Manager App" দেখে মনে হতো দুটো আলাদা অ্যাপ। এখন ট্যাবগুলো "Sales Reps", "Managers", "Retailers" আর শিরোনাম "Download Sokrio App for Sales Reps" ইত্যাদি।
+7. **লেখার ভুল:** "team Performance culture", Use Cases-এর ভাঙা বাক্য, "30% Increases of Shop Visit Time", Pricing-এর ছোট হাতের feature নাম, "strong grab on MS Word", "Full Subsidize", "revert back"।
+8. **Blog-এর লিংক:** আর্টিকেলের ভেতরের `https://sokrio.com/contact` লিংক এখন এই সাইটেরই `/contact`-এ যায়।
+
+**ইচ্ছা করে আগের মতো রাখা হয়েছে (Sokrio-র সিদ্ধান্ত, ৩ ডিসেম্বর ২০২৬):** "$35M+ Annual Value" আর "Up to 76% decrease in TA bill"।
+
+## কপি আবার তাজা করা
+
+live সাইটে কিছু বদলালে চালান:
+```
+cd tools
+python -I mirror.py
+python -I pass2.py
+python -I fill_missing.py
+python -I fixes.py
+python -I newdesign.py
+python -I make_redirects.py
+python -I make_zip.py
+```
+শুধু Python 3 লাগে, আলাদা কিছু ইনস্টল করতে হয় না।
+
+## প্রযুক্তিগত নোট (ডেভেলপারের জন্য)
+
+- **মূল সাইট:** Next.js App Router, nginx-এর পেছনে চলে। `/admin` আলাদা একটা Next.js অ্যাপ (basePath `/admin`)।
+- **`portable.js`:** প্রতিটা পেজের `<head>`-এর শুরুতে যোগ করা। এটা `window.fetch`-কে মোড়ায়:
+  - `/api/v1/...` GET → `site/api/v1/...json` থেকে আসে। query থাকলে ফাইলের নামে `@key=value` বসে।
+  - live-এ যেগুলো 404 দেয় → `*.404.json` থেকে একই উত্তর, একই 404 status সহ।
+  - Next.js RSC নেভিগেশন → `<page>/__rsc.txt` থেকে আসে।
+  - `/_next/image?url=…` → মূল ছবির ফাইলে বদলায়।
+- **কী বদলানো হয়নি:** মূল HTML আর JS ফাইলে কিছু বদলানো হয়নি। শুধু HTML-এ `portable.js` লাইনটা যোগ হয়েছে, আর `/_next/image` লিংকগুলো মূল ছবিতে বদলানো হয়েছে।

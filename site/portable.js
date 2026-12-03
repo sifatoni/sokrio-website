@@ -1,0 +1,121 @@
+/*
+ * Portable mode for the sokrio.com copy.
+ * Loaded first on every page. It lets the copy run on ANY static host (any domain, no server code):
+ *   - Data the site reads from its API (/api/v1/...) is served from the saved JSON files in /api/.
+ *   - Next.js page-to-page navigation data is served from the saved __rsc.txt files.
+ *   - Optimised-image URLs (/_next/image?url=...) are pointed at the original image files.
+ *
+ * SETTINGS (edit here):
+ *   apiOrigin  Where forms are sent (contact, newsletter, admin login).
+ *              ""  = forms are not connected: they show the message below instead of sending.
+ *              Put your backend address here once it runs and allows this domain (CORS),
+ *              for example "https://api.yourdomain.com". Use "https://sokrio.com" only if that
+ *              server is told to accept requests from the new domain.
+ *   offlineFormMessage  What a form says while apiOrigin is empty.
+ */
+(function () {
+  var SETTINGS = {
+    apiOrigin: "",
+    offlineFormMessage: "This form is not connected yet. Please email info@sokrio.com or call 01707073175."
+  };
+  SETTINGS.misses = [];   // anything this copy could not serve (for checking the copy)
+  SETTINGS.errors = [];   // script errors on this page (for checking the copy)
+  window.SOKRIO_COPY = SETTINGS;
+  window.addEventListener("error", function (e) { SETTINGS.errors.push(String(e.message || (e.target && (e.target.src || e.target.href)) || e)); }, true);
+  window.addEventListener("unhandledrejection", function (e) { SETTINGS.errors.push("promise: " + String(e.reason && e.reason.message || e.reason)); });
+
+  var realFetch = window.fetch.bind(window);
+
+  // A Response made here has an empty .url; Next.js reads it, so report the URL that was asked for.
+  function respond(body, status, type, url) {
+    var r = new Response(body, { status: status, headers: { "Content-Type": type } });
+    try { Object.defineProperty(r, "url", { value: url }); } catch (e) {}
+    return r;
+  }
+  var CUR_URL = "";
+  function json(body, status) { return respond(JSON.stringify(body), status, "application/json", CUR_URL); }
+  function toUrl(u) { try { return new URL(u, location.href); } catch (e) { return null; } }
+  function isSokrioOrSelf(x) { return x.origin === location.origin || /(^|\.)sokrio\.com$/.test(x.hostname); }
+  function safeQuery(q) { return decodeURIComponent(q).replace(/[^A-Za-z0-9=&._,-]/g, "_"); }
+  function apiFile(x) {
+    var p = x.pathname.replace(/\/$/, "");
+    var q = x.search.replace(/^\?/, "");
+    return p + (q ? "@" + safeQuery(q) : "") + ".json";
+  }
+  function pageDir(pathname) {
+    var p = pathname.replace(/\/index\.html$/, "").replace(/\/$/, "");
+    return p;
+  }
+  function header(h, name) {
+    if (!h) return null;
+    if (typeof h.get === "function") return h.get(name);
+    for (var k in h) if (k.toLowerCase() === name.toLowerCase()) return h[k];
+    return null;
+  }
+
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || String(input);
+    var method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    var x = toUrl(url);
+    if (!x || !isSokrioOrSelf(x)) return realFetch(input, init);
+    var asked = x.href; CUR_URL = asked;
+    var hdrs = (init && init.headers) || (input && input.headers);
+
+    // Next.js navigation data (React Server Components payload)
+    if (method === "GET" && (x.searchParams.has("_rsc") || header(hdrs, "RSC"))) {
+      var file = pageDir(x.pathname) + "/__rsc.txt";
+      return realFetch(file, { credentials: "same-origin" }).then(function (r) {
+        if (!r.ok) { SETTINGS.misses.push("rsc " + x.pathname); throw new TypeError("No saved navigation data for " + x.pathname); }
+        return r.text().then(function (t) { return respond(t, 200, "text/x-component", asked); });
+      });
+    }
+
+    if (!/^\/(admin\/)?api\//.test(x.pathname)) return realFetch(input, init);
+
+    if (method === "GET" || method === "HEAD") {
+      // if a backend is connected, admin data comes live from it
+      if (SETTINGS.apiOrigin && /^\/api\/v1\/(admin|auth)\b/.test(x.pathname)) {
+        return realFetch(SETTINGS.apiOrigin.replace(/\/$/, "") + x.pathname + x.search, init);
+      }
+      var f = apiFile(x);
+      return realFetch(f, { credentials: "same-origin" }).then(function (r) {
+        if (r.ok) return r.text().then(function (t) { return respond(t, 200, "application/json", asked); });
+        // the live site answered "not found" here too: replay its exact answer
+        return realFetch(f.replace(/\.json$/, ".404.json"), { credentials: "same-origin" }).then(function (r2) {
+          if (r2.ok) return r2.text().then(function (t) { return respond(t, 404, "application/json", asked); });
+          SETTINGS.misses.push("api " + x.pathname + x.search);
+          return json({ success: false, message: "Not saved in this copy" }, 404);
+        });
+      });
+    }
+
+    // page-view analytics: nothing to record on a copy
+    if (/^\/api\/v1\/analytics/.test(x.pathname) && !SETTINGS.apiOrigin) return Promise.resolve(json({ success: true }, 200));
+
+    // forms and login
+    if (SETTINGS.apiOrigin) return realFetch(SETTINGS.apiOrigin.replace(/\/$/, "") + x.pathname + x.search, init);
+    return Promise.resolve(json({ success: false, message: SETTINGS.offlineFormMessage }, 503));
+  };
+
+  // /_next/image?url=<file>&w=..&q=..  ->  <file>   (images rendered after page load)
+  function fixImg(el) {
+    ["src", "srcset"].forEach(function (a) {
+      var v = el.getAttribute(a);
+      if (v && v.indexOf("/_next/image?") !== -1) {
+        el.setAttribute(a, v.replace(/\/_next\/image\?url=([^&\s,]+)(?:&|&amp;)w=\d+(?:&|&amp;)q=\d+/g, function (_, u) { return decodeURIComponent(u); }));
+      }
+    });
+  }
+  function scan(root) {
+    if (root.nodeType !== 1) return;
+    if (root.tagName === "IMG" || root.tagName === "SOURCE") fixImg(root);
+    var list = root.querySelectorAll ? root.querySelectorAll("img[src*='/_next/image'],img[srcset*='/_next/image'],source[srcset*='/_next/image']") : [];
+    for (var i = 0; i < list.length; i++) fixImg(list[i]);
+  }
+  new MutationObserver(function (muts) {
+    muts.forEach(function (m) {
+      if (m.type === "attributes") fixImg(m.target);
+      else m.addedNodes.forEach(scan);
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "srcset"] });
+})();
