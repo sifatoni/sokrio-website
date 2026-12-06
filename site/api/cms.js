@@ -269,7 +269,14 @@ async function posts(ctx, method, id, action, body) {
   else throw fail(405, "Not allowed");
 
   // the admin keeps image/table codes; the website gets real HTML
-  const pub = next.filter((x) => x.status === "PUBLISHED").map((x) => ({ ...x, content: renderRich(x.content) })).sort((x, y) => String(y.publishedAt || "").localeCompare(String(x.publishedAt || "")));
+  // excerpt for the blog cards: plain text, without table/image codes or the table <style> block
+  const excerpt = (h) => {
+    const t = String(h || "").replace(/\[table\][\s\S]*?\[\/table\]/g, " ").replace(/\[image[^\]]*\]/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ")
+      .replace(/<h\d[^>]*>[\s\S]*?<\/h\d>/g, " ").replace(/<\/(p|li)>/g, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+    return t.length > 160 ? t.slice(0, t.lastIndexOf(" ", 157)) + "..." : t;
+  };
+  const pub = next.filter((x) => x.status === "PUBLISHED").map((x) => ({ ...x, excerpt: x.excerpt || excerpt(x.content), content: renderRich(x.content) })).sort((x, y) => String(y.publishedAt || "").localeCompare(String(x.publishedAt || "")));
   const page = (n) => ({ success: true, posts: pub.slice(0, n), pagination: { page: 1, limit: n, total: pub.length, pages: Math.max(1, Math.ceil(pub.length / n)) } });
   const files = [
     { path: "cms/posts.json", content: J({ posts: next }) },
