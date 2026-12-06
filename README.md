@@ -129,7 +129,7 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
   - `SMTP_PASS`: সেই মেইলবক্সের পাসওয়ার্ড। Zoho-তে two-factor চালু থাকলে Zoho Account → Security → App Passwords থেকে বানানো পাসওয়ার্ড।
   - `MAIL_TO` (ঐচ্ছিক): কে কে পাবে, কমা দিয়ে আলাদা। না দিলে `SMTP_USER`-এ যায়।
   - `SMTP_HOST` আর `SMTP_PORT` (ঐচ্ছিক): ডিফল্ট `smtp.zoho.com` আর `465`।
-  - এগুলো না থাকলে বা ইমেইল না গেলে ফর্মে লেখা আসে "Sorry, your message could not be sent. Please email info@sokrio.com or call 01707073175."
+  - এগুলো না থাকলে বা ইমেইল না গেলে ফর্মে লেখা আসে "Sorry, your message could not be sent. Please email info@sokrio.com or call +880 1896-270280."
   - একই জায়গা থেকে ১০ মিনিটে ৫টার বেশি বার্তা নেয় না। বার্তায় ৩টার বেশি লিংক থাকলে চুপচাপ বাদ দেয় (স্প্যাম)।
 - **ক্যাশ (গতি):** `vercel.json`-এ `/assets/new` আর `/uploads` এক বছর ক্যাশ হয় (নাম বদলায় বলে নিরাপদ)। `/images` এক দিন। একই নামে ছবি বদলালে সর্বোচ্চ এক দিন পুরোনোটা দেখা যেতে পারে।
 - **কম্পিউটারে পরীক্ষা:** `tools/cms_dev_server.js` (ফাইলের শুরুতে নিয়ম লেখা আছে)।
@@ -140,7 +140,7 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
 সাইটের **দেখার অংশ** পুরোটা কপি হয়েছে। কিন্তু Sokrio-র **ব্যাকএন্ড সার্ভার আর ডাটাবেস** বাইরে থেকে কপি করা যায় না, login করলেও না। এগুলো sokrio.com-এর সার্ভারের ভেতরে চলে।
 
 তাই এই কপিতে:
-- **Contact form আর newsletter:** বার্তা পাঠায় না। বদলে লেখা দেখায় "This form is not connected yet. Please email info@sokrio.com or call 01707073175."
+- **Contact form আর newsletter:** বার্তা পাঠায় না। বদলে লেখা দেখায় "This form is not connected yet. Please email info@sokrio.com or call +880 1896-270280."
 - **Admin:** Vercel ছাড়া অন্য হোস্টে login হবে না (Vercel-এ চলে, উপরের "Admin" অংশ দেখুন)।
 - **Blog, job, logo ইত্যাদি:** ৩ ডিসেম্বরের অবস্থায় আটকে থাকবে। admin থেকে নতুন কিছু যোগ করলে কপিতে আসবে না।
 

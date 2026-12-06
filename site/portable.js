@@ -19,7 +19,7 @@
     // "" = admin not connected (on a host without that function, e.g. plain static hosting).
     cmsApi: "/api/cms",
     apiOrigin: "",
-    offlineFormMessage: "This form is not connected yet. Please email info@sokrio.com or call 01707073175."
+    offlineFormMessage: "This form is not connected yet. Please email info@sokrio.com or call +880 1896-270280."
   };
   SETTINGS.misses = [];   // anything this copy could not serve (for checking the copy)
   SETTINGS.errors = [];   // script errors on this page (for checking the copy)

@@ -474,7 +474,7 @@ async function seoFiles(ctx, changed, paths) {
 // ---------- Contact page form -> email (nothing is stored)
 const recent = new Map();   // ip -> send times (best effort: each server instance keeps its own)
 const cut = (v, n) => String(v == null ? "" : v).replace(/\u0000/g, "").trim().slice(0, n);
-const SORRY = "Sorry, your message could not be sent. Please email info@sokrio.com or call 01707073175.";
+const SORRY = "Sorry, your message could not be sent. Please email info@sokrio.com or call +880 1896-270280.";
 
 async function contactForm(env, b, ip) {
   const f = {

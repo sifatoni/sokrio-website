@@ -169,9 +169,9 @@ function org() {
   return {
     "@type": "Organization", "@id": DOMAIN + "/#organization", name: "Sokrio", legalName: "Sokrio Technologies Ltd.",
     url: DOMAIN + "/", logo: { "@type": "ImageObject", url: DOMAIN + LOGO, width: 512, height: 512 },
-    email: "info@sokrio.com", telephone: "+8801707073175",
+    email: "info@sokrio.com", telephone: "+8801896270280",
     address: { "@type": "PostalAddress", streetAddress: "House 8, Road 2/B, Sector 4, Uttara", addressLocality: "Dhaka", postalCode: "1230", addressCountry: "BD" },
-    contactPoint: [{ "@type": "ContactPoint", contactType: "sales", email: "info@sokrio.com", telephone: "+8801707073175", areaServed: "BD", availableLanguage: ["en", "bn"] }],
+    contactPoint: [{ "@type": "ContactPoint", contactType: "sales", email: "info@sokrio.com", telephone: "+8801896270280", areaServed: "BD", availableLanguage: ["en", "bn"] }],
     sameAs: ["https://www.facebook.com/sokriotech", "https://www.linkedin.com/company/sokrio-technologies-ltd/", "https://www.youtube.com/@sokriotechbd3335"]
   };
 }
