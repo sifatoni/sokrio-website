@@ -33,5 +33,19 @@ AddType application/manifest+json .webmanifest
 </IfModule>
 
 # blog redirects (tools/redirects.txt)
-Redirect 301 /blogs/boost-fmcg-sales-with-sokrios-advanced-analytics /blogs/what-is-a-distribution-management-system-dms
-Redirect 301 /blogs/smarter-sales-with-sokrios-market-basket-analysis /blogs
+RedirectMatch 301 ^/blogs/the-blueprint-step-by-step-guide-to-automating-field-sales-operations/?$ /blogs/what-is-a-distribution-management-system-dms
+RedirectMatch 301 ^/blogs/sokrios-5-step-retail-automation-blueprint/?$ /blogs/what-is-a-distribution-management-system-dms
+RedirectMatch 301 ^/blogs/how-dms-automates-tracking-and-monitoring-in-fmcg/?$ /blogs/what-is-a-distribution-management-system-dms
+RedirectMatch 301 ^/blogs/sokrio-smarter-tools-for-smarter-distribution/?$ /blogs/what-is-a-distribution-management-system-dms
+RedirectMatch 301 ^/blogs/boost-fmcg-sales-with-sokrios-advanced-analytics/?$ /blogs/what-is-a-distribution-management-system-dms
+RedirectMatch 301 ^/blogs/smarter-sales-with-sokrios-market-basket-analysis/?$ /blogs
+RedirectMatch 301 ^/blogs/how-to-manage-a-sales-team-in-2026/?$ /blogs
+RedirectMatch 301 ^/blogs/equipping-field-sales-team-with-smarter-digital-tools-2026/?$ /blogs
+RedirectMatch 301 ^/blogs/live-location-vs-periodic-check-ins-what-field-sales-really-need/?$ /blogs
+RedirectMatch 301 ^/blogs/why-real-time-field-force-tracking-is-revolutionizing-distribution-management/?$ /blogs
+RedirectMatch 301 ^/blogs/complete-blueprint-scaling-fmcg-distribution-networks-emerging-markets/?$ /blogs
+RedirectMatch 301 ^/blogs/mastering-fmcg-route-optimization-how-smart-dispatch-cuts-fuel-time/?$ /blogs
+RedirectMatch 301 ^/blogs/10-essential-field-sales-kpis-every-commercial-director-must-track-daily/?$ /blogs
+RedirectMatch 301 ^/blogs/how-internal-kpi-and-sales-predictor-analysis-fuel-smarter-sales-decisions/?$ /blogs
+RedirectMatch 301 ^/blogs/sokrios-innovation-recognized-at-the-l3ad-net-digital-startup-awards/?$ /blogs
+RedirectMatch 301 ^/blogs/sokrio-wins-prestigious-digital-startup-award-bangladesh-innovation-conclave/?$ /blogs

@@ -9,6 +9,7 @@
 // compares with the HTML. Both copies are changed together, so the page loads without errors.
 "use strict";
 const U = require("./util");
+const M = require("./seo-more");
 
 const DOMAIN = "https://sokrio.com";
 const SHARE = "/images/og/sokrio-share.png";
@@ -29,8 +30,13 @@ const PAGES = [
   ["/contact", "Contact", 0.7, "yearly"],
   ["/privacy-policy", "Privacy Policy", 0.3, "yearly"],
   ["/refund-policy", "Refund Policy", 0.3, "yearly"],
-  ["/terms-and-conditions", "Terms and Conditions", 0.3, "yearly"]
+  ["/terms-and-conditions", "Terms and Conditions", 0.3, "yearly"],
+  ["/glossary", "Glossary", 0.6, "monthly"]
 ];
+// pages this module writes itself (not copied from sokrio.com or a design file)
+const BUILT = {
+  "/glossary": { title: "Glossary: Distribution & Field Sales Terms | Sokrio", description: "Plain-language meanings of distribution and field sales terms: primary and secondary sales, beat plans, strike rate, LPC, ECO and more." }
+};
 const PRODUCTS = {
   "/dms": "Sokrio DMS",
   "/executive-intelligence": "Sokrio Executive Intelligence",
@@ -40,7 +46,8 @@ const PRODUCTS = {
 const TEMPLATES = {
   blogs: "site/blogs/what-is-a-distribution-management-system-dms/index.html",
   careers: "site/careers/devops/index.html",
-  results: "site/results/sales-increase/index.html"
+  results: "site/results/sales-increase/index.html",
+  glossary: "site/dms/index.html"   // header, footer and styles of a new design page
 };
 const GEN = '<meta name="sokrio-page" content="generated" data-seo="1">';
 
@@ -117,7 +124,7 @@ function setExisting(html, kind, key, value) {
  * Values that exist on the page are changed in place; missing ones are added (marked data-seo, so the next run replaces them).
  */
 function applyHead(html, v) {
-  let h = html.replace(/<(?:meta|link)\b[^>]*\bdata-seo\b[^>]*>/g, "").replace(/<script type="application\/ld\+json" data-seo[^>]*>[\s\S]*?<\/script>/g, "");
+  let h = html.replace(/<(?:meta|link)\b[^>]*\bdata-seo\b[^>]*>/g, "").replace(/<script\b[^>]*\bdata-seo\b[^>]*>[\s\S]*?<\/script>/g, "");
   const add = [];
   const warn = [];
   const want = [
@@ -151,6 +158,7 @@ function applyHead(html, v) {
     else add.push("<meta " + kind + '="' + key + '" content="' + U.esc(val) + '" data-seo="1">');
   }
   if (v.generated) add.unshift(GEN);
+  for (const t of v.extraHead || []) add.push(t);
   for (const j of v.jsonld || []) add.push('<script type="application/ld+json" data-seo="1">' + JSON.stringify(j).replace(/</g, "\\u003c") + "</script>");
   if (add.length) { const i = headEnd(h); h = h.slice(0, i) + add.join("") + h.slice(i); }
   return { html: h, warn };
@@ -186,7 +194,11 @@ async function loadSettings(readBuf) {
   const pages = Array.isArray(s.pages) ? s.pages : [];
   const missing = PAGES.filter((x) => !pages.some((p) => p.path === x[0]));
   const htmls = await Promise.all(missing.map((x) => readBuf(fileOf(x[0]))));
-  missing.forEach((x, i) => { if (htmls[i]) pages.push(defaultPage(x[0], htmls[i].toString("utf8"))); });
+  missing.forEach((x, i) => {
+    if (htmls[i]) pages.push(defaultPage(x[0], htmls[i].toString("utf8")));
+    else if (BUILT[x[0]]) { const p = defaultPage(x[0], ""); p.title = p.orig.title = BUILT[x[0]].title; p.description = p.orig.description = BUILT[x[0]].description; pages.push(p); }
+  });
+  for (const p of pages) { if (!Array.isArray(p.faqs)) p.faqs = []; if (!Array.isArray(p.videos)) p.videos = []; }
   pages.sort((a, b) => PAGES.findIndex((x) => x[0] === a.path) - PAGES.findIndex((x) => x[0] === b.path));
   const home = pages.find((p) => p.path === "/") || {};
   const g = {
@@ -194,16 +206,20 @@ async function loadSettings(readBuf) {
     siteDescription: (home.orig && home.orig.description) || "",
     keywords: "Sales force automation, Distribution management system, DMS, SFA, FMCG distribution, Bangladesh",
     ogImage: SHARE, twitterHandle: "", robotsTxtContent: DEFAULT_ROBOTS,
+    ga4Id: "", googleVerification: "", bingVerification: "",
     ...(s.global || {})
   };
-  return { global: g, pages };
+  if (!Array.isArray(g.redirects)) g.redirects = M.SEED_REDIRECTS.map((r) => ({ ...r }));
+  const gl = s.glossary && Array.isArray(s.glossary.terms) ? s.glossary : { title: "", intro: "", terms: M.SEED_GLOSSARY.map((t) => ({ ...t })) };
+  return { global: g, pages, glossary: gl };
 }
 
 // what the admin screen shows (it fills empty fields with its own defaults, so send a space for "none")
 function forAdmin(s) {
   const g = { ...s.global };
   if (!g.twitterHandle) g.twitterHandle = " ";
-  const pages = s.pages.map((p) => { const o = { ...p }; delete o.orig; return o; });
+  delete g.redirects;   // shown in the Redirects tab (seo/extra)
+  const pages = s.pages.map((p) => { const o = { ...p }; delete o.orig; delete o.faqs; delete o.videos; delete o.faqTitle; delete o.videoTitle; return o; });
   return { global: g, pages };
 }
 
@@ -340,7 +356,7 @@ async function build(readBuf, s, items, opts) {
   const today = new Date().toISOString().slice(0, 10);
   const jobs = [];
   const want = (p) => !opts.only || opts.only.has(p);
-  for (const p of s.pages) if (want(p.path)) jobs.push({ path: p.path, values: staticValues(p, s.global) });
+  for (const p of s.pages) if (want(p.path)) jobs.push({ path: p.path, values: staticValues(p, s.global), page: p });
   for (const x of items.posts) if (want("/blogs/" + x.slug)) jobs.push({ path: "/blogs/" + x.slug, values: postValues(x, s.global), tpl: TEMPLATES.blogs });
   for (const x of items.jobs) if (want("/careers/" + x.id)) jobs.push({ path: "/careers/" + x.id, values: jobValues(x, s.global), tpl: TEMPLATES.careers });
   for (const x of items.cases) if (want("/results/" + x.slug)) jobs.push({ path: "/results/" + x.slug, values: caseValues(x, s.global), tpl: TEMPLATES.results });
@@ -350,14 +366,34 @@ async function build(readBuf, s, items, opts) {
   for (const j of jobs) if (j.tpl && !tpls[j.tpl]) tpls[j.tpl] = readBuf(j.tpl);
   for (let i = 0; i < jobs.length; i++) {
     const j = jobs[i];
-    let src = bufs[i] && bufs[i].toString("utf8");
+    const orig = bufs[i] && bufs[i].toString("utf8");
+    let src = orig;
     if (src && /<title>Moved \| Sokrio<\/title>/.test(src)) continue;   // a redirect page
-    if (!src && j.tpl) { const t = await tpls[j.tpl]; if (!t) continue; src = t.toString("utf8"); j.values.generated = true; }
+    if (j.path === "/glossary") {
+      // always written fresh: the header, footer and styles of a new design page around the list of terms
+      const t = await readBuf(TEMPLATES.glossary);
+      src = t && M.glossaryHtml(t.toString("utf8"), s.glossary);
+      if (!src) continue;
+      j.values.jsonld[0]["@graph"].push(M.glossaryLd(s.glossary, j.values.url));
+    } else if (!src && j.tpl) { const t = await tpls[j.tpl]; if (!t) continue; src = t.toString("utf8"); j.values.generated = true; }
     else if (src && src.includes('name="sokrio-page" content="generated"')) j.values.generated = true;
     if (!src) continue;
+    j.values.extraHead = M.trackingTags(s.global, j.path === "/");
+    if (j.page) {
+      // FAQs and videos (Admin -> SEO -> FAQs & Videos): on the page, and in Google's structured data
+      const graph = j.values.jsonld[0]["@graph"];
+      let faqs = j.page.faqs || [];
+      if (!isNext(src)) {
+        src = M.placeExtras(src, M.extrasHtml(j.page));
+        faqs = M.pageFaqs(src).concat(faqs);   // FAQs already written into the page (Home, DMS) + the admin's
+        if ((j.page.videos || []).length) j.values.extraHead.push('<script src="/assets/seo-extras.js" defer data-seo="1"></script>');
+      }
+      if (faqs.length) graph.push(M.faqLd(faqs, j.values.url));
+      for (const v of j.page.videos || []) graph.push(M.videoLd(v));
+    }
     const r = applyHead(src, j.values);
     r.warn.forEach((w) => warn.push(j.path + ": " + w));
-    if (r.html !== src) files.push({ path: fileOf(j.path), content: r.html });
+    if (r.html !== orig) files.push({ path: fileOf(j.path), content: r.html });
   }
   // generated copies of items that no longer show
   const gone = await Promise.all((opts.gone || []).map(async (p) => {
@@ -365,6 +401,13 @@ async function build(readBuf, s, items, opts) {
     return b && b.toString("utf8").includes('name="sokrio-page" content="generated"') ? p : null;
   }));
   gone.filter(Boolean).forEach((p) => files.push({ path: fileOf(p), content: null }));
+
+  // FAQ / video sections of the older (Next.js) pages: added in the browser by assets/seo-extras.js
+  const ex = {};
+  for (const p of s.pages) if (M.hasExtras(p)) ex[p.path] = M.extrasHtml(p);
+  const exOut = JSON.stringify(ex) + "\n", exOld = await readBuf("site/seo-extras.json");
+  if (!exOld || exOld.toString("utf8") !== exOut) files.push({ path: "site/seo-extras.json", content: exOut });
+  if (!opts.only || opts.redirects) files.push(...await M.redirectFiles(readBuf, s.global.redirects || [], s.pages.map((p) => p.path)));
 
   const sm = sitemap(s, items, today);
   const oldSm = await readBuf("site/sitemap.xml");

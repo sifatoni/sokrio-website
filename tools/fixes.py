@@ -396,8 +396,9 @@ for f in glob.glob(os.path.join(API_POSTS, "*.404.json")):
         os.remove(f)
 # hosting rules for the redirects
 ht = p(".htaccess"); t = read(ht)
-block = "# blog redirects (tools/redirects.txt)\n" + "".join(f"Redirect 301 {s} {d}\n" for s, d in REDIRECTS)
-t2 = re.sub(r"# blog redirects \(tools/redirects\.txt\)\n(Redirect 301 [^\n]*\n)*", "", t).rstrip("\n") + "\n\n" + block
+# same format as the admin writes (site/api/_cms/seo-more.js): the exact address, with or without a trailing /
+block = "# blog redirects (tools/redirects.txt)\n" + "".join("RedirectMatch 301 ^" + s.replace(".", "\\.") + f"/?$ {d}\n" for s, d in REDIRECTS)
+t2 = re.sub(r"# blog redirects \(tools/redirects\.txt\)\n((?:Redirect|RedirectMatch) 301 [^\n]*\n)*", "", t).rstrip("\n") + "\n\n" + block
 if t2 != t:
     write(ht, t2); REPORT.append("[10 blog] .htaccess redirects")
 vj = p("vercel.json"); v = json.load(open(vj, encoding="utf-8"))

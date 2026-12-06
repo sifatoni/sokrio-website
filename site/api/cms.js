@@ -28,6 +28,7 @@ const { makeStore } = require("./_cms/store");
 const { renderHome } = require("./_cms/home");
 const { render: renderRich } = require("./_cms/rich");
 const SEO = require("./_cms/seo");
+const SEO_MORE = require("./_cms/seo-more");
 const MAIL = require("./_cms/mail");
 
 const API = "site/api/v1/";
@@ -360,6 +361,7 @@ async function siteSettings(ctx, method, body) {
 async function seo(ctx, method, sub, body) {
   const rb = ctx.store.readBuf;
   const s = await SEO.loadSettings(rb);
+  if (sub === "extra") return seoExtra(ctx, method, body, s);
   if (method === "GET") {
     const a = SEO.forAdmin(s);
     return sub === "pages" ? { success: true, pages: a.pages } : { success: true, seo: a.global };
@@ -385,6 +387,51 @@ async function seo(ctx, method, sub, body) {
   await ctx.store.commit([{ path: "cms/seo.json", content: JSON.stringify(s, null, 1) }, ...r.files], "Admin: " + msg);
   const a = SEO.forAdmin(s);
   return { success: true, seo: a.global, pages: a.pages, warnings: r.warn, message: "Saved. The website updates in about a minute." };
+}
+
+// GET/PUT /seo/extra   the extra tabs of Admin -> SEO (assets/admin-seo-extra.js):
+//   { section: "tracking" | "redirects" | "page" | "glossary", ... }
+async function seoExtra(ctx, method, body, s) {
+  const rb = ctx.store.readBuf;
+  const view = async () => {
+    const plain = ["/", "/dms", "/executive-intelligence", "/sokrio-radar"];
+    const built = await Promise.all(plain.map(async (p) => {
+      const b = await rb("site" + (p === "/" ? "" : p) + "/index.html");
+      return [p, b ? SEO_MORE.pageFaqs(b.toString("utf8")).length : 0];
+    }));
+    const inPage = Object.fromEntries(built);
+    return {
+      success: true,
+      tracking: { ga4Id: s.global.ga4Id || "", googleVerification: s.global.googleVerification || "", bingVerification: s.global.bingVerification || "" },
+      redirects: s.global.redirects || [],
+      pages: s.pages.map((p) => ({ path: p.path, pageName: p.pageName, faqTitle: p.faqTitle || "", videoTitle: p.videoTitle || "", faqs: p.faqs || [], videos: p.videos || [], faqsInPage: inPage[p.path] || 0 })),
+      glossary: s.glossary
+    };
+  };
+  if (method === "GET") return view();
+  if (method !== "PUT") throw fail(405, "Not allowed");
+  let msg, opts;
+  if (body.section === "tracking") {
+    s.global = SEO_MORE.cleanTracking(body, s.global);
+    msg = "analytics and verification"; opts = {};
+  } else if (body.section === "redirects") {
+    const items = await SEO.loadItems(rb);
+    const live = new Set([...s.pages.map((p) => p.path), ...items.posts.map((x) => "/blogs/" + x.slug), ...items.jobs.map((x) => "/careers/" + x.id), ...items.cases.map((x) => "/results/" + x.slug)]);
+    s.global = { ...s.global, redirects: SEO_MORE.cleanRedirects(body.redirects, live, SEO.DOMAIN) };
+    msg = "redirects"; opts = { only: new Set(), redirects: true };
+  } else if (body.section === "page") {
+    const i = s.pages.findIndex((p) => p.path === body.path);
+    if (i < 0) throw fail(404, "Unknown page " + body.path);
+    s.pages[i] = { ...s.pages[i], ...SEO_MORE.cleanExtras(body), updatedAt: U.now() };
+    msg = "FAQs and videos on " + body.path; opts = { only: new Set([body.path]) };
+  } else if (body.section === "glossary") {
+    s.glossary = SEO_MORE.cleanGlossary(body);
+    msg = "glossary"; opts = { only: new Set(["/glossary"]) };
+  } else throw fail(400, "Unknown section");
+  const items = await SEO.loadItems(rb);
+  const r = await SEO.build(rb, s, items, opts);
+  await ctx.store.commit([{ path: "cms/seo.json", content: JSON.stringify(s, null, 1) }, ...r.files], "Admin: SEO " + msg);
+  return { ...(await view()), warnings: r.warn, message: "Saved. The website updates in about a minute." };
 }
 
 // page tags + sitemap after a blog post / job / case study is saved

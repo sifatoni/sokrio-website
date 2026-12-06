@@ -109,12 +109,82 @@
   ],
   "redirects": [
     {
+      "source": "/blogs/the-blueprint-step-by-step-guide-to-automating-field-sales-operations",
+      "destination": "/blogs/what-is-a-distribution-management-system-dms",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/sokrios-5-step-retail-automation-blueprint",
+      "destination": "/blogs/what-is-a-distribution-management-system-dms",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/how-dms-automates-tracking-and-monitoring-in-fmcg",
+      "destination": "/blogs/what-is-a-distribution-management-system-dms",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/sokrio-smarter-tools-for-smarter-distribution",
+      "destination": "/blogs/what-is-a-distribution-management-system-dms",
+      "permanent": true
+    },
+    {
       "source": "/blogs/boost-fmcg-sales-with-sokrios-advanced-analytics",
       "destination": "/blogs/what-is-a-distribution-management-system-dms",
       "permanent": true
     },
     {
       "source": "/blogs/smarter-sales-with-sokrios-market-basket-analysis",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/how-to-manage-a-sales-team-in-2026",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/equipping-field-sales-team-with-smarter-digital-tools-2026",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/live-location-vs-periodic-check-ins-what-field-sales-really-need",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/why-real-time-field-force-tracking-is-revolutionizing-distribution-management",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/complete-blueprint-scaling-fmcg-distribution-networks-emerging-markets",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/mastering-fmcg-route-optimization-how-smart-dispatch-cuts-fuel-time",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/10-essential-field-sales-kpis-every-commercial-director-must-track-daily",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/how-internal-kpi-and-sales-predictor-analysis-fuel-smarter-sales-decisions",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/sokrios-innovation-recognized-at-the-l3ad-net-digital-startup-awards",
+      "destination": "/blogs",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/sokrio-wins-prestigious-digital-startup-award-bangladesh-innovation-conclave",
       "destination": "/blogs",
       "permanent": true
     }

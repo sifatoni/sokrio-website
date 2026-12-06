@@ -5,7 +5,92 @@
   "keywords": "Sales force automation, Distribution management system, DMS, SFA, FMCG distribution, Bangladesh",
   "ogImage": "/images/og/sokrio-share.png",
   "twitterHandle": "",
-  "robotsTxtContent": "User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /apidata/\n\nSitemap: https://sokrio.com/sitemap.xml\n"
+  "robotsTxtContent": "User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /apidata/\n\nSitemap: https://sokrio.com/sitemap.xml\n",
+  "ga4Id": "",
+  "googleVerification": "",
+  "bingVerification": "",
+  "redirects": [
+   {
+    "from": "/blogs/the-blueprint-step-by-step-guide-to-automating-field-sales-operations",
+    "to": "/blogs/what-is-a-distribution-management-system-dms",
+    "note": "Old post"
+   },
+   {
+    "from": "/blogs/sokrios-5-step-retail-automation-blueprint",
+    "to": "/blogs/what-is-a-distribution-management-system-dms",
+    "note": "Old post"
+   },
+   {
+    "from": "/blogs/how-dms-automates-tracking-and-monitoring-in-fmcg",
+    "to": "/blogs/what-is-a-distribution-management-system-dms",
+    "note": "Old post"
+   },
+   {
+    "from": "/blogs/sokrio-smarter-tools-for-smarter-distribution",
+    "to": "/blogs/what-is-a-distribution-management-system-dms",
+    "note": "Old post"
+   },
+   {
+    "from": "/blogs/boost-fmcg-sales-with-sokrios-advanced-analytics",
+    "to": "/blogs/what-is-a-distribution-management-system-dms",
+    "note": "Old post"
+   },
+   {
+    "from": "/blogs/smarter-sales-with-sokrios-market-basket-analysis",
+    "to": "/blogs",
+    "note": "Old post: point to article 2 (SFA vs CRM) when published"
+   },
+   {
+    "from": "/blogs/how-to-manage-a-sales-team-in-2026",
+    "to": "/blogs",
+    "note": "Old post: point to article 2 (SFA vs CRM) when published"
+   },
+   {
+    "from": "/blogs/equipping-field-sales-team-with-smarter-digital-tools-2026",
+    "to": "/blogs",
+    "note": "Old post: point to article 2 (SFA vs CRM) when published"
+   },
+   {
+    "from": "/blogs/live-location-vs-periodic-check-ins-what-field-sales-really-need",
+    "to": "/blogs",
+    "note": "Old post: point to article 2 (SFA vs CRM) when published"
+   },
+   {
+    "from": "/blogs/why-real-time-field-force-tracking-is-revolutionizing-distribution-management",
+    "to": "/blogs",
+    "note": "Old post: point to article 2 (SFA vs CRM) when published"
+   },
+   {
+    "from": "/blogs/complete-blueprint-scaling-fmcg-distribution-networks-emerging-markets",
+    "to": "/blogs",
+    "note": "Old post: point to article 3 (Route-to-Market) when published"
+   },
+   {
+    "from": "/blogs/mastering-fmcg-route-optimization-how-smart-dispatch-cuts-fuel-time",
+    "to": "/blogs",
+    "note": "Old post: point to article 3 (Route-to-Market) when published"
+   },
+   {
+    "from": "/blogs/10-essential-field-sales-kpis-every-commercial-director-must-track-daily",
+    "to": "/blogs",
+    "note": "Old post: point to article 5 (Distributor metrics) when published"
+   },
+   {
+    "from": "/blogs/how-internal-kpi-and-sales-predictor-analysis-fuel-smarter-sales-decisions",
+    "to": "/blogs",
+    "note": "Old post: point to article 5 (Distributor metrics) when published"
+   },
+   {
+    "from": "/blogs/sokrios-innovation-recognized-at-the-l3ad-net-digital-startup-awards",
+    "to": "/blogs",
+    "note": "Old company news"
+   },
+   {
+    "from": "/blogs/sokrio-wins-prestigious-digital-startup-award-bangladesh-innovation-conclave",
+    "to": "/blogs",
+    "note": "Old company news"
+   }
+  ]
  },
  "pages": [
   {
@@ -24,7 +109,9 @@
     "title": "SOKRIO | Distribution Intelligence for Sales & Distribution",
     "description": "Sokrio is the operating platform for sales and distribution — from field execution to management intelligence.",
     "keywords": ""
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/dms",
@@ -42,7 +129,9 @@
     "title": "Sokrio DMS | Distribution Management System",
     "description": "Sokrio DMS connects field sales and distributor operations: orders, delivery, stock, collections and secondary sales in one system built for scale.",
     "keywords": ""
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/executive-intelligence",
@@ -60,7 +149,9 @@
     "title": "Executive Intelligence | Sokrio",
     "description": "Sokrio Executive Intelligence turns the sales data you already have in Sokrio DMS or your ERP into clear answers: what is happening, why, and where to act first.",
     "keywords": ""
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/sokrio-radar",
@@ -78,7 +169,9 @@
     "title": "Sokrio Radar | Brand Intelligence | Sokrio",
     "description": "Sokrio Radar reads what people say about your brand and your competitors on Facebook, YouTube, TikTok and Instagram, and tells you what to do next.",
     "keywords": ""
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/features",
@@ -96,7 +189,9 @@
     "title": "Features | Sokrio SFA & DMS Platform",
     "description": "Explore Sokrio features: automated order management, GPS route planning, live stock tracking, and secondary distribution analytics.",
     "keywords": "features,order management,GPS tracking,DMS,SFA features"
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/use-cases",
@@ -114,7 +209,9 @@
     "title": "Industry Use Cases | Sokrio",
     "description": "Tailored field sales and distribution solutions for FMCG, pharmaceuticals, retail, and manufacturing sectors.",
     "keywords": "use cases,FMCG,pharma distribution,retail distribution"
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/pricing",
@@ -132,7 +229,9 @@
     "title": "Pricing Plans | Sokrio",
     "description": "Simple, transparent pricing tailored for growing distribution networks and large enterprise field operations.",
     "keywords": "pricing,SaaS pricing,SFA cost,DMS pricing,enterprise sales automation"
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/results",
@@ -150,7 +249,9 @@
     "title": "Customer Results & Case Studies | Sokrio",
     "description": "See how leading FMCG and distribution enterprises achieved 75% TA bill reduction and 3x sales growth with Sokrio.",
     "keywords": "case studies,customer results,ROI,FMCG success story"
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/blogs",
@@ -168,7 +269,9 @@
     "title": "Field Sales & Distribution Insights Blog | Sokrio",
     "description": "Read the latest trends, guides, and strategic insights on sales force automation and FMCG distribution management.",
     "keywords": "blog,sales insights,FMCG distribution trends,field automation guide"
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/careers",
@@ -186,7 +289,9 @@
     "title": "Join Our Team | Sokrio Careers",
     "description": "Discover exciting career opportunities and build the future of enterprise distribution technology with Sokrio.",
     "keywords": "careers,jobs,tech careers,hiring,engineering jobs"
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/contact",
@@ -204,7 +309,9 @@
     "title": "Contact Sokrio Sales & Support | Sokrio",
     "description": "Get in touch with our enterprise consulting team to schedule a custom demo or explore tailored deployment.",
     "keywords": "contact,book demo,enterprise sales,sokrio support"
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/privacy-policy",
@@ -222,7 +329,9 @@
     "title": "Privacy Policy | Sokrio",
     "description": "Learn how Sokrio Technologies protects your privacy and enterprise business data.",
     "keywords": "privacy policy,data protection,security"
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/refund-policy",
@@ -240,7 +349,9 @@
     "title": "Refund Policy | Sokrio",
     "description": "Understand the cancellation and refund policies for Sokrio subscription plans.",
     "keywords": "refund policy,cancellation,subscription terms"
-   }
+   },
+   "faqs": [],
+   "videos": []
   },
   {
    "path": "/terms-and-conditions",
@@ -258,7 +369,159 @@
     "title": "Terms and Conditions | Sokrio",
     "description": "Read the terms of service and acceptable usage policies for Sokrio platforms and services.",
     "keywords": "terms of service,legal,user agreement"
-   }
+   },
+   "faqs": [],
+   "videos": []
+  },
+  {
+   "path": "/glossary",
+   "pageName": "Glossary",
+   "title": "Glossary: Distribution & Field Sales Terms | Sokrio",
+   "description": "Plain-language meanings of distribution and field sales terms: primary and secondary sales, beat plans, strike rate, LPC, ECO and more.",
+   "keywords": "",
+   "ogImage": "",
+   "noIndex": false,
+   "sitemapInclude": true,
+   "sitemapPriority": 0.6,
+   "changeFreq": "monthly",
+   "updatedAt": "2026-12-06T06:37:04.676Z",
+   "orig": {
+    "title": "Glossary: Distribution & Field Sales Terms | Sokrio",
+    "description": "Plain-language meanings of distribution and field sales terms: primary and secondary sales, beat plans, strike rate, LPC, ECO and more.",
+    "keywords": ""
+   },
+   "faqs": [],
+   "videos": []
   }
- ]
+ ],
+ "glossary": {
+  "title": "",
+  "intro": "",
+  "terms": [
+   {
+    "term": "Bounce rate (outlets)",
+    "definition": "The share of outlets that were visited but did not order."
+   },
+   {
+    "term": "Carton (CTN)",
+    "definition": "A case of products packed together. Orders are often counted in cartons and pieces (PCS)."
+   },
+   {
+    "term": "Day In / Day Out",
+    "definition": "The start and end of a field worker's working day, recorded in the app as attendance (often with a selfie and location)."
+   },
+   {
+    "term": "Delivery Sales Representative (DSR)",
+    "definition": "A field salesperson who sells and delivers at the same visit, or delivers the orders an SR has taken."
+   },
+   {
+    "term": "Distribution Management System (DMS)",
+    "definition": "Software that connects a manufacturer with its distributors, field sales team and retail shops. It records orders, deliveries, stock, payments and shop visits in one place, so head office can see secondary sales as they happen."
+   },
+   {
+    "term": "Distributor (DB)",
+    "definition": "A business that buys stock from the company and sells and delivers it to retail shops in its area. Also called a distributor house or DB point."
+   },
+   {
+    "term": "Distributor Price (DP)",
+    "definition": "The price at which the distributor buys from the company."
+   },
+   {
+    "term": "Effective Coverage of Outlets (ECO)",
+    "definition": "The number or share of outlets that bought at least once in a period, out of all outlets on the routes."
+   },
+   {
+    "term": "Geo-fencing",
+    "definition": "Using the phone's GPS to confirm that an SR is physically at the outlet before a visit or order can be recorded."
+   },
+   {
+    "term": "Joint call",
+    "definition": "A visit where a manager or supervisor accompanies an SR in the market to coach and check the work."
+   },
+   {
+    "term": "Lines Per Call (LPC)",
+    "definition": "The average number of different products (lines) ordered per memo. A higher LPC means a wider range is selling in each shop."
+   },
+   {
+    "term": "Maximum Retail Price (MRP)",
+    "definition": "The highest price at which the product may be sold to the consumer."
+   },
+   {
+    "term": "Memo",
+    "definition": "A sales order taken at an outlet. Memo count is the number of outlets that placed an order."
+   },
+   {
+    "term": "Order to cash",
+    "definition": "The full cycle from taking an order to delivering it and collecting the payment."
+   },
+   {
+    "term": "Outlet",
+    "definition": "A retail shop that buys from a distributor, such as a neighbourhood grocery (mudi dokan), pharmacy or hardware shop."
+   },
+   {
+    "term": "Primary sales",
+    "definition": "Sales from the company (manufacturer) to its distributors. These usually appear in the company's ERP as distributor invoices."
+   },
+   {
+    "term": "Productive call",
+    "definition": "A shop visit that ends with at least one order."
+   },
+   {
+    "term": "Quantity Purchase Scheme (QPS)",
+    "definition": "A scheme that rewards an outlet or distributor for buying above set quantity slabs over a period."
+   },
+   {
+    "term": "Route (beat)",
+    "definition": "The fixed set of outlets an SR or van visits on a given day. A beat plan decides which route is covered on which day."
+   },
+   {
+    "term": "Route plan",
+    "definition": "The schedule that tells each SR which route to cover and in what order, so every outlet is visited at the right frequency."
+   },
+   {
+    "term": "Route to market (RTM)",
+    "definition": "How a company's products reach shops and consumers: the mix of distributors, routes, vans and channels it uses."
+   },
+   {
+    "term": "Sales Force Automation (SFA)",
+    "definition": "Mobile and web tools that support a field sales team: visit plans, order taking, attendance, targets and reports. In Sokrio, SFA is part of Sokrio DMS."
+   },
+   {
+    "term": "Sales Representative (SR)",
+    "definition": "A field salesperson who visits outlets on a set route, takes orders and collects information from the market."
+   },
+   {
+    "term": "Secondary sales",
+    "definition": "Sales from distributors to retail shops (outlets). They show what is really moving in the market, but are often invisible to head office without a DMS."
+   },
+   {
+    "term": "Silent bleed",
+    "definition": "When a regular outlet slowly orders less or orders less often, without anyone noticing, until the account is lost. Sokrio Executive Intelligence flags it early."
+   },
+   {
+    "term": "Stock-out",
+    "definition": "When a product is not available at the distributor or in the shop, so a sale is lost."
+   },
+   {
+    "term": "Strike rate",
+    "definition": "The share of visits that become productive calls: productive calls ÷ total visits."
+   },
+   {
+    "term": "Territory",
+    "definition": "An area of the market (for example a zone, region or district) that a manager and team are responsible for."
+   },
+   {
+    "term": "Tertiary sales",
+    "definition": "Sales from the retail shop to the end consumer."
+   },
+   {
+    "term": "Trade Price (TP)",
+    "definition": "The price at which a retailer buys a product from the distributor."
+   },
+   {
+    "term": "Trade promotion",
+    "definition": "An offer to retailers or distributors, such as a discount, free product or slab offer, to push sales of a product."
+   }
+  ]
+ }
 }

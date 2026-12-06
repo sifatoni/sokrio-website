@@ -1,4 +1,18 @@
 # Permanent (301) redirects for the copy:  <old path>  <new path>
-# Used by fixes.py (redirect pages, .htaccess, vercel.json) and make_redirects.py (_redirects).
+# Kept in step with Admin -> SEO -> Redirects (cms/seo.json). Used by fixes.py and make_redirects.py.
+/blogs/the-blueprint-step-by-step-guide-to-automating-field-sales-operations  /blogs/what-is-a-distribution-management-system-dms
+/blogs/sokrios-5-step-retail-automation-blueprint  /blogs/what-is-a-distribution-management-system-dms
+/blogs/how-dms-automates-tracking-and-monitoring-in-fmcg  /blogs/what-is-a-distribution-management-system-dms
+/blogs/sokrio-smarter-tools-for-smarter-distribution  /blogs/what-is-a-distribution-management-system-dms
 /blogs/boost-fmcg-sales-with-sokrios-advanced-analytics  /blogs/what-is-a-distribution-management-system-dms
 /blogs/smarter-sales-with-sokrios-market-basket-analysis  /blogs
+/blogs/how-to-manage-a-sales-team-in-2026  /blogs
+/blogs/equipping-field-sales-team-with-smarter-digital-tools-2026  /blogs
+/blogs/live-location-vs-periodic-check-ins-what-field-sales-really-need  /blogs
+/blogs/why-real-time-field-force-tracking-is-revolutionizing-distribution-management  /blogs
+/blogs/complete-blueprint-scaling-fmcg-distribution-networks-emerging-markets  /blogs
+/blogs/mastering-fmcg-route-optimization-how-smart-dispatch-cuts-fuel-time  /blogs
+/blogs/10-essential-field-sales-kpis-every-commercial-director-must-track-daily  /blogs
+/blogs/how-internal-kpi-and-sales-predictor-analysis-fuel-smarter-sales-decisions  /blogs
+/blogs/sokrios-innovation-recognized-at-the-l3ad-net-digital-startup-awards  /blogs
+/blogs/sokrio-wins-prestigious-digital-startup-award-bangladesh-innovation-conclave  /blogs

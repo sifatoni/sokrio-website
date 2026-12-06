@@ -131,7 +131,11 @@
     if (SETTINGS.cmsApi && !SETTINGS.apiOrigin && method === "POST" && x.pathname === "/api/v1/content/contact") {
       var o = {}; for (var k2 in (init || {})) o[k2] = init[k2];
       o.credentials = "same-origin";
-      return realFetch(SETTINGS.cmsApi + "/v1/content/contact", o);
+      return realFetch(SETTINGS.cmsApi + "/v1/content/contact", o).then(function (r) {
+        // Google Analytics (Admin -> SEO -> Analytics): count a sent enquiry as a lead
+        try { if (r.ok && typeof window.gtag === "function") window.gtag("event", "generate_lead", { form_name: "contact" }); } catch (e) {}
+        return r;
+      });
     }
 
     // forms and login
@@ -145,6 +149,15 @@
       setTimeout(function () { var s = document.createElement("script"); s.src = "/assets/admin-editor.js?v=1"; document.body.appendChild(s); }, 300);
     };
     if (document.readyState === "complete") addEditorTools(); else window.addEventListener("load", addEditorTools);
+    // Admin -> SEO: the extra tabs (Analytics, Redirects, FAQs & Videos, Glossary)
+    var addSeoTabs = function () {
+      setTimeout(function () { var s = document.createElement("script"); s.src = "/assets/admin-seo-extra.js?v=1"; document.body.appendChild(s); }, 300);
+    };
+    if (document.readyState === "complete") addSeoTabs(); else window.addEventListener("load", addSeoTabs);
+  } else {
+    // FAQ / video sections set in Admin -> SEO -> FAQs & Videos (assets/seo-extras.js)
+    var addExtras = function () { var s = document.createElement("script"); s.src = "/assets/seo-extras.js?v=1"; s.defer = true; document.body.appendChild(s); };
+    if (document.readyState === "complete") addExtras(); else window.addEventListener("load", addExtras);
   }
 
   // /_next/image?url=<file>&w=..&q=..  ->  <file>   (images rendered after page load)
