@@ -281,7 +281,7 @@ function postValues(x, g) {
   const title = !isNone(x.metaTitle) ? x.metaTitle : x.title + " | Sokrio Blog";
   const description = !isNone(x.metaDescription) ? x.metaDescription : !isNone(x.excerpt) ? x.excerpt : clip(plain(x.content).replace(/\[[^\]]*\]/g, " ").replace(/\|/g, " ").replace(/\s+/g, " "), 160);
   const kw = !isNone(x.metaKeywords) ? x.metaKeywords : (x.tags || []).map((t) => t.name || t).filter(Boolean).join(", ") || g.keywords;
-  const v = { title, description, keywords: kw, url, type: "article", robots: "index, follow", siteName: "Sokrio", twitterSite: g.twitterHandle, imageAlt: x.title, ...imgInfo(g, isNone(x.featuredImage) ? "" : x.featuredImage) };
+  const v = { title, description, keywords: kw, url, type: "article", robots: "index, follow", siteName: "Sokrio", twitterSite: g.twitterHandle, imageAlt: x.title, ...imgInfo(g, [x.bannerImage, x.featuredImage].find((i) => !isNone(i)) || "") };
   v.jsonld = [ld([
     { "@type": "BlogPosting", "@id": url + "#article", headline: clip(x.title, 110), description, image: v.image, url, mainEntityOfPage: url,
       datePublished: x.publishedAt || x.createdAt, dateModified: x.updatedAt || x.publishedAt || x.createdAt,
