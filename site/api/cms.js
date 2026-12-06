@@ -13,6 +13,8 @@
  *   GITHUB_TOKEN                  fine-grained token with "Contents: Read and write" on this repo only
  *   GITHUB_REPO, GITHUB_BRANCH    optional (default: the repo/branch Vercel deploys from)
  *   AUTH_SECRET                   optional extra secret for login tokens
+ *   SMTP_USER, SMTP_PASS          mailbox that emails each Contact page message (see _cms/mail.js; MAIL_TO = who gets them)
+ * The Contact page form (POST /api/cms/v1/content/contact, no login) is only emailed, not stored.
  * Works in the admin: Content (Logos, Testimonials, Awards, FAQs, Pricing, Case studies), Blog, Jobs, Media,
  * Settings -> General (maintenance mode), SEO (page titles/descriptions, share picture, sitemap, robots.txt).
  * Not here (need a mail server or a database): Inquiries, Newsletter, Notices, Users, Monitoring, Dashboard numbers.
@@ -26,6 +28,7 @@ const { makeStore } = require("./_cms/store");
 const { renderHome } = require("./_cms/home");
 const { render: renderRich } = require("./_cms/rich");
 const SEO = require("./_cms/seo");
+const MAIL = require("./_cms/mail");
 
 const API = "site/api/v1/";
 const COLS = {
@@ -76,6 +79,14 @@ module.exports = async function handler(req, res) {
       }
       if (seg[1] === "logout") return send(res, 200, { success: true }, { "Set-Cookie": A.cookie("", 0, secure) });
       throw fail(404, "Not found");
+    }
+
+    // ---------- the Contact page form (no login): emailed to the Sokrio team
+    if (seg[0] === "content" && seg[1] === "contact" && !seg[2]) {
+      if (method !== "POST") throw fail(405, "Not allowed");
+      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
+      const r = await contactForm(env, U.parseJson(await U.readBody(req, 64 * 1024)), ip);
+      return send(res, r.status || 200, r.body);
     }
 
     // ---------- everything else needs a logged-in admin
@@ -389,4 +400,42 @@ async function seoFiles(ctx, changed, paths) {
     console.error("SEO update skipped:", e);   // never block a save because of SEO tags
     return [];
   }
+}
+
+// ---------- Contact page form -> email (nothing is stored)
+const recent = new Map();   // ip -> send times (best effort: each server instance keeps its own)
+const cut = (v, n) => String(v == null ? "" : v).replace(/\u0000/g, "").trim().slice(0, n);
+const SORRY = "Sorry, your message could not be sent. Please email info@sokrio.com or call 01707073175.";
+
+async function contactForm(env, b, ip) {
+  const f = {
+    name: cut(b.name, 120), email: cut(b.email, 200), phone: cut(b.phone, 40), country: cut(b.country, 80),
+    product: cut(b.product, 120), message: cut(b.message, 5000)
+  };
+  if (!f.name || !f.email || !f.phone) return { status: 400, body: { success: false, message: "Please fill in all required fields." } };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) return { status: 400, body: { success: false, message: "Please enter a valid email address." } };
+  if (!MAIL.configured(env)) return { status: 503, body: { success: false, message: SORRY } };
+  const now = Date.now(), times = (recent.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  if (times.length >= 5) return { status: 429, body: { success: false, message: "Too many messages. Please try again in a few minutes, or email info@sokrio.com." } };
+  times.push(now); recent.set(ip, times);
+  const thanks = { success: true, message: "Thank you, " + f.name + "! Our team will get back to you soon." };
+  if ((f.message.match(/https?:\/\//gi) || []).length > 3) return { body: thanks };   // link spam: quietly dropped
+  try {
+    await MAIL.send(env, {
+      subject: "New website inquiry: " + f.name + (f.product ? " (" + f.product + ")" : ""),
+      replyTo: f.email,
+      text: [
+        "A new message from the Contact page of the Sokrio website.", "",
+        "Name:    " + f.name, "Email:   " + f.email, "Phone:   " + f.phone,
+        "Country: " + (f.country || "-"), "Product: " + (f.product || "-"), "",
+        "Message:", f.message || "-", "",
+        "Received: " + new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) + " (Dhaka time)",
+        "Reply to this email to answer " + f.name + " directly."
+      ].join("\n")
+    });
+  } catch (e) {
+    console.error("Contact form email failed:", e.message);
+    return { status: 502, body: { success: false, message: SORRY } };
+  }
+  return { body: thanks };
 }

@@ -127,6 +127,13 @@
     // page-view analytics: nothing to record on a copy
     if (/^\/api\/v1\/analytics/.test(x.pathname) && !SETTINGS.apiOrigin) return Promise.resolve(json({ success: true }, 200));
 
+    // Contact page form: emailed by the site's own backend (api/cms.js)
+    if (SETTINGS.cmsApi && !SETTINGS.apiOrigin && method === "POST" && x.pathname === "/api/v1/content/contact") {
+      var o = {}; for (var k2 in (init || {})) o[k2] = init[k2];
+      o.credentials = "same-origin";
+      return realFetch(SETTINGS.cmsApi + "/v1/content/contact", o);
+    }
+
     // forms and login
     if (SETTINGS.apiOrigin) return realFetch(SETTINGS.apiOrigin.replace(/\/$/, "") + x.pathname + x.search, init);
     return Promise.resolve(json({ success: false, message: SETTINGS.offlineFormMessage }, 503));
