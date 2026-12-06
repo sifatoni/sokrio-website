@@ -90,6 +90,21 @@ module.exports = async function handler(req, res) {
       return send(res, r.status || 200, r.body);
     }
 
+    // ---------- newsletter sign-up and job applications (no login): emailed, nothing is stored
+    if (seg[0] === "newsletter" && seg[1] === "subscribe" && !seg[2]) {
+      if (method !== "POST") throw fail(405, "Not allowed");
+      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
+      const r = await newsletterForm(env, U.parseJson(await U.readBody(req, 8 * 1024)), ip);
+      return send(res, r.status || 200, r.body);
+    }
+    if (seg[0] === "jobs" && seg[1] === "apply" && !seg[2]) {
+      if (method !== "POST") throw fail(405, "Not allowed");
+      if (!/multipart\/form-data/i.test(req.headers["content-type"] || "")) throw fail(400, "Bad request");
+      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
+      const r = await jobApplication(env, U.parseMultipart(await U.readBody(req), req.headers["content-type"]), ip);
+      return send(res, r.status || 200, r.body);
+    }
+
     // ---------- everything else needs a logged-in admin
     if (!A.verify(A.bearer(req), env, "access")) throw fail(401, "Please log in again");
     const store = makeStore(env);
@@ -492,4 +507,74 @@ async function contactForm(env, b, ip) {
     return { status: 502, body: { success: false, message: SORRY } };
   }
   return { body: thanks };
+}
+
+// best-effort limit per visitor (same idea as the Contact form): max n sends in 10 minutes
+function tooMany(key, n) {
+  const now = Date.now(), times = (recent.get(key) || []).filter((t) => now - t < 10 * 60 * 1000);
+  if (times.length >= n) return true;
+  times.push(now); recent.set(key, times); return false;
+}
+const dhakaTime = () => new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) + " (Dhaka time)";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Newsletter box in the footer: the address is emailed to MAIL_TO (no list is kept on the website)
+async function newsletterForm(env, b, ip) {
+  const email = cut(b.email, 200);
+  if (!EMAIL_RE.test(email)) return { status: 400, body: { success: false, message: "Please enter a valid email address." } };
+  if (!MAIL.configured(env)) return { status: 503, body: { success: false, message: SORRY } };
+  if (tooMany("nl " + ip, 5)) return { status: 429, body: { success: false, message: "Too many tries. Please try again in a few minutes." } };
+  try {
+    await MAIL.send(env, {
+      subject: "New newsletter subscriber: " + email, replyTo: email,
+      text: ["Someone joined the Sokrio newsletter from the website.", "", "Email: " + email, "", "Received: " + dhakaTime(),
+        "Add this address to the newsletter list you use."].join("\n")
+    });
+  } catch (e) {
+    console.error("Newsletter email failed:", e.message);
+    return { status: 502, body: { success: false, message: SORRY } };
+  }
+  return { body: { success: true, message: "Thank you for subscribing!" } };
+}
+
+// "Apply for this position" on a job page: the application and the CV are emailed to JOBS_MAIL_TO
+// (or MAIL_TO). The CV is not saved on the website.
+const CV_TYPES = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+const JOBS_SORRY = "Sorry, your application could not be sent. Please email your CV to info@sokrio.com.";
+async function jobApplication(env, form, ip) {
+  const v = form.fields || {};
+  const f = { jobId: cut(v.jobId, 120), job: cut(v.jobTitle, 200), name: cut(v.name, 120), email: cut(v.email, 200), phone: cut(v.phone, 40), cover: cut(v.coverLetter, 8000) };
+  if (!f.name || !f.email || !f.phone) return { status: 400, body: { success: false, message: "Please fill in your name, email and phone." } };
+  if (!EMAIL_RE.test(f.email)) return { status: 400, body: { success: false, message: "Please enter a valid email address." } };
+  const file = (form.files || [])[0];
+  let att = null;
+  if (file && file.data && file.data.length) {
+    const ext = path.extname(file.filename || "").slice(1).toLowerCase();
+    if (!CV_TYPES[ext]) return { status: 400, body: { success: false, message: "Please upload a .pdf, .doc, or .docx file." } };
+    if (file.data.length > 4 * 1024 * 1024) return { status: 413, body: { success: false, message: "Your CV file is too big (max 4 MB). Please upload a smaller file." } };
+    att = { filename: path.basename(file.filename).replace(/[^\w.\- ()]/g, "_"), type: CV_TYPES[ext], data: file.data };
+  }
+  if (!MAIL.configured(env)) return { status: 503, body: { success: false, message: JOBS_SORRY } };
+  if (tooMany("job " + ip, 5)) return { status: 429, body: { success: false, message: "Too many applications. Please try again in a few minutes." } };
+  const job = f.job || f.jobId || "a job";
+  try {
+    await MAIL.send(env, {
+      to: env.JOBS_MAIL_TO || undefined,
+      subject: "Job application: " + job + " - " + f.name, replyTo: f.email,
+      attachments: att ? [att] : [],
+      text: [
+        "A new job application from the Careers page of the Sokrio website.", "",
+        "Position: " + job, f.jobId ? "Job page: " + SEO.DOMAIN + "/careers/" + f.jobId : null, "",
+        "Name:  " + f.name, "Email: " + f.email, "Phone: " + f.phone, "",
+        "Cover letter:", f.cover || "-", "",
+        att ? "CV: attached (" + att.filename + ")" : "CV: not uploaded",
+        "Received: " + dhakaTime(),
+        "Reply to this email to answer " + f.name + " directly."
+      ].filter((x) => x != null).join("\n")
+    });
+  } catch (e) {
+    console.error("Job application email failed:", e.message);
+    return { status: 502, body: { success: false, message: JOBS_SORRY } };
+  }
+  return { body: { success: true, message: "Thank you, " + f.name + "! Your application has been received." } };
 }

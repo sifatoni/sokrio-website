@@ -138,6 +138,42 @@
       });
     }
 
+    // Newsletter box: emailed by the site's own backend (api/cms.js)
+    if (SETTINGS.cmsApi && !SETTINGS.apiOrigin && method === "POST" && x.pathname === "/api/v1/newsletter/subscribe") {
+      return realFetch(SETTINGS.cmsApi + "/v1/newsletter/subscribe", { method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" }, body: init && init.body });
+    }
+
+    // Job application: the page first "uploads" the CV, then sends the details. The CV is kept in this
+    // page until the details come, then both go to the backend in one request and are emailed (not stored).
+    if (SETTINGS.cmsApi && !SETTINGS.apiOrigin && method === "POST" && x.pathname === "/api/v1/jobs/upload-resume") {
+      var cv = init && init.body && typeof init.body.get === "function" ? init.body.get("file") : null;
+      var key = "cv-" + Date.now();
+      window.__sokrioCv = { key: key, file: cv };
+      return Promise.resolve(json({ success: true, url: key }, 200));
+    }
+    var applyM = /^\/api\/v1\/jobs\/([^/]+)\/apply$/.exec(x.pathname);
+    if (SETTINGS.cmsApi && !SETTINGS.apiOrigin && method === "POST" && applyM) {
+      var a = {}; try { a = JSON.parse((init && init.body) || "{}"); } catch (e) { /* empty */ }
+      var held = window.__sokrioCv && window.__sokrioCv.key === a.resumeUrl ? window.__sokrioCv.file : null;
+      if (held && held.size > 4 * 1024 * 1024) {
+        return Promise.resolve(json({ success: false, message: "Your CV file is too big (max 4 MB). Please upload a smaller file." }, 413));
+      }
+      var jobId = decodeURIComponent(applyM[1]);
+      var h1 = document.querySelector("h1");
+      return realFetch(apiFile(new URL("/api/v1/jobs/" + encodeURIComponent(jobId), location.origin)), { credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+        .then(function (d) {
+          var fd = new FormData();
+          fd.append("jobId", jobId);
+          fd.append("jobTitle", (d && (d.job || d.data || {}).title) || (h1 ? h1.textContent.trim() : ""));
+          ["name", "email", "phone", "coverLetter"].forEach(function (k) { fd.append(k, a[k] || ""); });
+          if (held) fd.append("cv", held, held.name);
+          return realFetch(SETTINGS.cmsApi + "/v1/jobs/apply", { method: "POST", credentials: "same-origin", body: fd });
+        })
+        .then(function (r) { if (r.ok) window.__sokrioCv = null; return r; });
+    }
+
     // forms and login
     if (SETTINGS.apiOrigin) return realFetch(SETTINGS.apiOrigin.replace(/\/$/, "") + x.pathname + x.search, init);
     return Promise.resolve(json({ success: false, message: SETTINGS.offlineFormMessage }, 503));

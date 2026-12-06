@@ -3,7 +3,8 @@
 //   SMTP_USER   the mailbox that sends, e.g. info@sokrio.com (Zoho Mail)
 //   SMTP_PASS   its password; with two-factor sign-in, an app password made in Zoho Mail
 //   SMTP_HOST   optional, default smtp.zoho.com        SMTP_PORT  optional, default 465 (SSL)
-//   MAIL_TO     optional, who gets the inquiries (comma separated), default SMTP_USER
+//   MAIL_TO     optional, who gets the inquiries and newsletter sign-ups (comma separated), default SMTP_USER
+//   JOBS_MAIL_TO optional, who gets job applications with the CV attached (comma separated), default MAIL_TO
 "use strict";
 const tls = require("tls");
 const crypto = require("crypto");
@@ -14,12 +15,27 @@ function addr(s) { return String(s || "").replace(/[\r\n<>"]/g, "").trim(); }
 
 function configured(env) { return !!(env.SMTP_USER && env.SMTP_PASS); }
 
-// msg = { subject, text, replyTo }
+// msg = { subject, text, replyTo, to?, attachments?: [{ filename, type, data: Buffer }] }
+// msg.to (comma separated) overrides MAIL_TO, e.g. job applications go to JOBS_MAIL_TO.
 function send(env, msg) {
   const host = env.SMTP_HOST || "smtp.zoho.com", port = Number(env.SMTP_PORT) || 465;
   const from = addr(env.SMTP_USER);
-  const to = String(env.MAIL_TO || env.SMTP_USER).split(",").map(addr).filter(Boolean);
-  const body = b64(msg.text).replace(/.{1,76}/g, "$&\r\n");
+  const to = String(msg.to || env.MAIL_TO || env.SMTP_USER).split(",").map(addr).filter(Boolean);
+  const wrap = (buf) => buf.toString("base64").replace(/.{1,76}/g, "$&\r\n");
+  const files = (msg.attachments || []).filter((a) => a && a.data && a.data.length);
+  const textPart = ["Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", wrap(Buffer.from(String(msg.text), "utf8"))];
+  let content;
+  if (!files.length) content = textPart;
+  else {
+    const bound = "sokrio-" + crypto.randomBytes(12).toString("hex");
+    const fname = (n) => String(n || "file").replace(/[\r\n"\\]/g, "_");
+    content = ["Content-Type: multipart/mixed; boundary=\"" + bound + "\"", "", "--" + bound, ...textPart];
+    for (const a of files) {
+      content.push("--" + bound, "Content-Type: " + String(a.type || "application/octet-stream").replace(/[\r\n;"]/g, "") + "; name=\"" + fname(a.filename) + "\"",
+        "Content-Disposition: attachment; filename=\"" + fname(a.filename) + "\"", "Content-Transfer-Encoding: base64", "", wrap(a.data));
+    }
+    content.push("--" + bound + "--", "");
+  }
   const data = [
     "From: " + hdr("Sokrio Website") + " <" + from + ">",
     "To: " + to.join(", "),
@@ -28,10 +44,7 @@ function send(env, msg) {
     "Date: " + new Date().toUTCString(),
     "Message-ID: <" + crypto.randomBytes(12).toString("hex") + "@" + (from.split("@")[1] || "sokrio.com") + ">",
     "MIME-Version: 1.0",
-    "Content-Type: text/plain; charset=UTF-8",
-    "Content-Transfer-Encoding: base64",
-    "",
-    body
+    ...content
   ].filter((x) => x != null).join("\r\n");
 
   return new Promise((resolve, reject) => {
