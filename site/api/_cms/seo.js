@@ -308,7 +308,11 @@ function jobValues(x, g) {
       jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: loc, addressRegion: "Dhaka", addressCountry: "BD" } },
       directApply: true, url };
     if (x.applicationEndDate) jp.validThrough = x.applicationEndDate;
-    if (/remote/i.test(x.location || "")) jp.jobLocationType = "TELECOMMUTE";
+    // Workplace = Remote (admin job form): a work-from-home job, open to people in Bangladesh
+    if (/remote/i.test((x.location || "") + " " + (x.workplace || ""))) {
+      jp.jobLocationType = "TELECOMMUTE";
+      jp.applicantLocationRequirements = { "@type": "Country", name: "Bangladesh" };
+    }
     graph.push(jp);
   }
   v.jsonld = [ld(graph)];
