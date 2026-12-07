@@ -49,6 +49,8 @@
     var p = pathname.replace(/\/index\.html$/, "").replace(/\/$/, "");
     return p;
   }
+  // pages in the new design are plain HTML (not Next.js), so they have no navigation data
+  var NO_RSC = /^\/(dms|executive-intelligence|sokrio-radar|glossary)?$/;
   function header(h, name) {
     if (!h) return null;
     if (typeof h.get === "function") return h.get(name);
@@ -66,9 +68,13 @@
 
     // Next.js navigation data (React Server Components payload)
     if (method === "GET" && (x.searchParams.has("_rsc") || header(hdrs, "RSC"))) {
+      // No data (a new-design page, or a page saved without it): answer "not navigation data",
+      // so Next.js quietly loads the page normally instead of logging an error.
+      var plain = function () { return respond("", 200, "text/html", asked); };
+      if (NO_RSC.test(pageDir(x.pathname) || "/")) return Promise.resolve(plain());
       var file = pageDir(x.pathname) + "/__rsc.txt";
       return realFetch(file, { credentials: "same-origin" }).then(function (r) {
-        if (!r.ok) { SETTINGS.misses.push("rsc " + x.pathname); throw new TypeError("No saved navigation data for " + x.pathname); }
+        if (!r.ok) { SETTINGS.misses.push("rsc " + x.pathname); return plain(); }
         return r.text().then(function (t) { return respond(t, 200, "text/x-component", asked); });
       });
     }

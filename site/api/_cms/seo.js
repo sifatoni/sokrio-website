@@ -119,6 +119,18 @@ function setExisting(html, kind, key, value) {
   return head.slice(0, m.index) + nt + head.slice(m.index + tag.length) + out;
 }
 
+// navigation data (__rsc.txt) next to a page
+const rscOf = (file) => file.replace(/index\.html$/, "__rsc.txt");
+// the title and meta tags inside navigation data, set to the values in the page's own <head>
+function rscHead(rsc, html) {
+  const J = (v) => JSON.stringify(String(v)).slice(1, -1);
+  const S = '((?:[^"\\\\]|\\\\.)*)';
+  return rsc
+    .replace(new RegExp('(\\["\\$","title","\\d+",\\{"children":")' + S + '(")', "g"), (x, a, b, c) => { const v = read(html, "title"); return v == null ? x : a + J(v) + c; })
+    .replace(new RegExp('(\\{"(name|property)":"([^"\\\\]+)","content":")' + S + '(")', "g"), (x, a, kind, key, b, c) => { const v = read(html, kind, key); return v == null ? x : a + J(v) + c; })
+    .replace(new RegExp('(\\{"rel":"canonical","href":")' + S + '(")', "g"), (x, a, b, c) => { const v = read(html, "link", "canonical"); return v == null ? x : a + J(v) + c; });
+}
+
 /**
  * Put SEO values on one page.  v = { title, description, keywords, image, url, type, robots, siteName, twitterSite, jsonld: [] }
  * Values that exist on the page are changed in place; missing ones are added (marked data-seo, so the next run replaces them).
@@ -398,13 +410,26 @@ async function build(readBuf, s, items, opts) {
     const r = applyHead(src, j.values);
     r.warn.forEach((w) => warn.push(j.path + ": " + w));
     if (r.html !== orig) files.push({ path: fileOf(j.path), content: r.html });
+    // a generated page also needs its navigation data (__rsc.txt), or links to it log errors in the browser
+    if (j.values.generated && j.tpl) {
+      const rt = await readBuf(rscOf(j.tpl));
+      if (rt) {
+        const from = j.tpl.split("/").slice(-2, -1)[0], to = j.path.split("/").pop();
+        const rsc = rscHead(rt.toString("utf8").split(from).join(to), r.html);
+        const old = await readBuf(rscOf(fileOf(j.path)));
+        if (!old || old.toString("utf8") !== rsc) files.push({ path: rscOf(fileOf(j.path)), content: rsc });
+      }
+    }
   }
   // generated copies of items that no longer show
   const gone = await Promise.all((opts.gone || []).map(async (p) => {
     const b = await readBuf(fileOf(p));
     return b && b.toString("utf8").includes('name="sokrio-page" content="generated"') ? p : null;
   }));
-  gone.filter(Boolean).forEach((p) => files.push({ path: fileOf(p), content: null }));
+  for (const p of gone.filter(Boolean)) {
+    files.push({ path: fileOf(p), content: null });
+    if (await readBuf(rscOf(fileOf(p)))) files.push({ path: rscOf(fileOf(p)), content: null });
+  }
 
   // FAQ / video sections of the older (Next.js) pages: added in the browser by assets/seo-extras.js
   const ex = {};
