@@ -255,6 +255,12 @@ async function jobs(ctx, method, id, body) {
   shown.forEach((x) => files.push({ path: API + "jobs/" + x.id + ".json", content: J({ success: true, job: x }) }));
   list.filter((x) => !shown.some((s) => s.id === x.id)).forEach((x) => files.push({ path: API + "jobs/" + x.id + ".json", content: null }));
   files.push(...await seoFiles(ctx, { jobs: next }, ["/careers/" + (id || job.id)]));
+  // a deleted job's own page goes too (careers/devops stays: it is the page new jobs are copied from)
+  if (method === "DELETE" && id !== "devops") {
+    for (const p of ["site/careers/" + id + "/index.html", "site/careers/" + id + "/__rsc.txt"]) {
+      if (await ctx.store.readBuf(p).catch(() => null)) files.push({ path: p, content: null });
+    }
+  }
   await ctx.store.commit(files, "Admin: " + (method === "DELETE" ? "delete" : "save") + " job " + (id || job.id));
   return { success: true, job, message: "Saved. The website updates in about a minute." };
 }
