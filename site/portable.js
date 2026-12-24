@@ -91,7 +91,7 @@
     // a blog post / job / case study added in the admin after this copy was made uses the page of an older one
     // (see vercel.json): load the data of the address actually opened
     var here = location.pathname.replace(/\/$/, "").split("/");
-    if (here.length === 3) {
+    if (method === "GET" && here.length === 3) {   // reading only: "upload-resume" and "apply" look like a job address too
       var map = { blogs: /^(\/api\/v1\/posts\/public\/)[^\/]+$/, careers: /^(\/api\/v1\/jobs\/)[^\/]+$/, results: /^(\/api\/v1\/content\/case-studies\/)[^\/]+$/ };
       if (map[here[1]] && map[here[1]].test(x.pathname)) {
         x = toUrl(x.pathname.replace(map[here[1]], "$1" + here[2]) + x.search);
@@ -162,6 +162,9 @@
     if (SETTINGS.cmsApi && !SETTINGS.apiOrigin && method === "POST" && applyM) {
       var a = {}; try { a = JSON.parse((init && init.body) || "{}"); } catch (e) { /* empty */ }
       var held = window.__sokrioCv && window.__sokrioCv.key === a.resumeUrl ? window.__sokrioCv.file : null;
+      if (a.resumeUrl && !held) {   // never send an application that has lost its CV
+        return Promise.resolve(json({ success: false, message: "Your CV could not be attached. Please choose the file again and resend." }, 400));
+      }
       if (held && held.size > 4 * 1024 * 1024) {
         return Promise.resolve(json({ success: false, message: "Your CV file is too big (max 4 MB). Please upload a smaller file." }, 413));
       }

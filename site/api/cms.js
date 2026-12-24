@@ -131,7 +131,7 @@ module.exports = async function handler(req, res) {
         U.parseJson(await U.readBody(req));
 
     const out = await route_(ctx, method, seg, body);
-    return send(res, out.status || 200, out.body || out);
+    return send(res, typeof out.status === "number" ? out.status : 200, out.body || out);
   } catch (e) {
     const status = e.status || 500;
     if (status >= 500) console.error(e);
