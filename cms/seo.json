@@ -1,7 +1,7 @@
 {
  "global": {
-  "siteTitle": "SOKRIO | Distribution Intelligence for Sales & Distribution",
-  "siteDescription": "Sokrio is the operating platform for sales and distribution — from field execution to management intelligence.",
+  "siteTitle": "Distribution Management Software in Bangladesh | Sokrio",
+  "siteDescription": "Sokrio builds distribution management (DMS) and sales force automation (SFA) software for FMCG and other consumer brands in Bangladesh.",
   "keywords": "Sales force automation, Distribution management system, DMS, SFA, FMCG distribution, Bangladesh",
   "ogImage": "/images/og/sokrio-share.png",
   "twitterHandle": "",
@@ -117,14 +117,14 @@
    "path": "/dms",
    "pageName": "Sokrio DMS",
    "title": "Distribution Management System (DMS) for FMCG | Sokrio",
-   "description": "Sokrio DMS runs orders, distributor stock, delivery, collections and secondary sales in one system, with a field sales app that also works offline.",
+   "description": "Distribution management software for brands in Bangladesh: orders, distributor stock, delivery, collections and secondary sales, with an offline field app.",
    "keywords": "",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.9,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-24T08:01:27.000Z",
+   "updatedAt": "2026-12-24T14:00:00.000Z",
    "orig": {
     "title": "Sokrio DMS | Distribution Management System",
     "description": "Sokrio DMS connects field sales and distributor operations: orders, delivery, stock, collections and secondary sales in one system built for scale.",
@@ -137,14 +137,14 @@
    "path": "/executive-intelligence",
    "pageName": "Executive Intelligence",
    "title": "Sales Analytics & Executive Intelligence | Sokrio",
-   "description": "Sokrio Executive Intelligence turns the sales data you already have in Sokrio DMS or your ERP into clear answers: what is happening, why, and where to act first.",
+   "description": "Sokrio Executive Intelligence turns the sales data in your DMS or ERP into clear answers: what is happening, why, and where to act first.",
    "keywords": "",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.9,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-24T08:01:27.000Z",
+   "updatedAt": "2026-12-24T14:00:00.000Z",
    "orig": {
     "title": "Executive Intelligence | Sokrio",
     "description": "Sokrio Executive Intelligence turns the sales data you already have in Sokrio DMS or your ERP into clear answers: what is happening, why, and where to act first.",
@@ -219,21 +219,43 @@
    "path": "/features",
    "pageName": "Features",
    "title": "SFA & DMS Features: Orders, Routes, Tracking | Sokrio",
-   "description": "See what Sokrio does for field sales and distribution: automated route planning, sales rep tracking, attendance, order processing and live supply chain visibility.",
+   "description": "See what Sokrio does for field sales: automated route planning, sales rep GPS tracking, attendance, order processing and live supply chain visibility.",
    "keywords": "features,order management,GPS tracking,DMS,SFA features",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.8,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-24T08:01:27.000Z",
+   "updatedAt": "2026-12-24T14:00:00.000Z",
    "orig": {
     "title": "Features | Sokrio SFA & DMS Platform",
     "description": "Explore Sokrio features: automated order management, GPS route planning, live stock tracking, and secondary distribution analytics.",
     "keywords": "features,order management,GPS tracking,DMS,SFA features"
    },
-   "faqs": [],
-   "videos": []
+   "faqs": [
+    {
+     "q": "What does Sokrio do for a field sales team?",
+     "a": "Each sales representative gets the day's route and outlets on the phone, checks in with time and location, takes orders at the shelf and sees progress against targets. Supervisors follow visits, orders and attendance as they happen."
+    },
+    {
+     "q": "Can managers see where sales representatives are?",
+     "a": "Yes. GPS live tracking shows where the team is now, and each shop check-in confirms that the visit really happened."
+    },
+    {
+     "q": "Does the app work without internet?",
+     "a": "Yes. Sales representatives can check in and take orders offline. The data syncs when the phone is back online."
+    },
+    {
+     "q": "Does Sokrio track distributor stock and secondary sales?",
+     "a": "Yes. Sokrio DMS shows stock at each distributor, sales by channel, and secondary sales from distributors to shops, live on one dashboard."
+    },
+    {
+     "q": "Which businesses use Sokrio?",
+     "a": "Manufacturers and distributors with field sales teams: FMCG, food, agro, pharma, cement, electricals and more, across 22 industries."
+    }
+   ],
+   "videos": [],
+   "faqTitle": "Features: common questions"
   },
   {
    "path": "/use-cases",
@@ -266,14 +288,36 @@
    "sitemapInclude": true,
    "sitemapPriority": 0.8,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-24T08:01:27.000Z",
+   "updatedAt": "2026-12-24T14:00:00.000Z",
    "orig": {
     "title": "Pricing Plans | Sokrio",
     "description": "Simple, transparent pricing tailored for growing distribution networks and large enterprise field operations.",
     "keywords": "pricing,SaaS pricing,SFA cost,DMS pricing,enterprise sales automation"
    },
-   "faqs": [],
-   "videos": []
+   "faqs": [
+    {
+     "q": "How much does distribution management software cost in Bangladesh?",
+     "a": "It depends on the size of your field team and what has to be connected. Sokrio's price scales with the number of field users, the server resources and the integrations you need. Tell us your team size and we will send you a quote."
+    },
+    {
+     "q": "Which package should we start with?",
+     "a": "Basic covers outlet visits, routes and field reporting. Regular adds orders, discounts and trade promotions. Advanced adds sales returns, delivery, payments and asset audits. Enterprise is for large companies that need their own workflow, their own branding and ERP integration."
+    },
+    {
+     "q": "Is there a free trial?",
+     "a": "Yes. The trial gives you the full platform and needs no credit card. You can also book a personalised 30-minute demo first."
+    },
+    {
+     "q": "How often do we pay?",
+     "a": "You can choose a monthly, quarterly, half-yearly or annual plan."
+    },
+    {
+     "q": "Is training included?",
+     "a": "Yes. Every rollout includes deployment, hands-on training and close support after launch. Onboarding typically takes 2 to 4 weeks."
+    }
+   ],
+   "videos": [],
+   "faqTitle": "Pricing: common questions"
   },
   {
    "path": "/results",
@@ -453,6 +497,10 @@
     "definition": "The start and end of a field worker's working day, recorded in the app as attendance (often with a selfie and location)."
    },
    {
+    "term": "Dealer Management System",
+    "definition": "Another name for a distribution management system, used where distributors are called dealers, for example in cement and electricals. In the motor trade it means a different kind of software, for vehicle showrooms."
+   },
+   {
     "term": "Delivery Sales Representative (DSR)",
     "definition": "A field salesperson who sells and delivers at the same visit, or delivers the orders an SR has taken."
    },
@@ -471,6 +519,14 @@
    {
     "term": "Effective Coverage of Outlets (ECO)",
     "definition": "The number or share of outlets that bought at least once in a period, out of all outlets on the routes."
+   },
+   {
+    "term": "Field force",
+    "definition": "The team that works in the market rather than in an office: sales representatives, delivery staff and their supervisors."
+   },
+   {
+    "term": "Field force automation (FFA)",
+    "definition": "Software for everyone who works in the field, covering attendance, visits, tracking, orders and surveys. For a sales team it is usually called sales force automation (SFA)."
    },
    {
     "term": "Geo-fencing",
@@ -563,6 +619,10 @@
    {
     "term": "Trade promotion",
     "definition": "An offer to retailers or distributors, such as a discount, free product or slab offer, to push sales of a product."
+   },
+   {
+    "term": "Van sales",
+    "definition": "Selling from stock carried in a vehicle. The order, the delivery and the payment happen in the same shop visit."
    }
   ]
  }

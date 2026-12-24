@@ -297,6 +297,8 @@ async function jobs(ctx, method, id, body) {
     const sent = ctx.db ? await ctx.db.counts("applied").catch(() => ({})) : {};
     return { success: true, jobs: list.map((j) => ({ ...j, _count: { applications: sent[j.id] || 0 } })) };
   }
+  // the job title is the page's one main heading: big headings pasted into the text become second-level ones
+  if (body && typeof body.description === "string") body.description = body.description.replace(/<(\/?)h1(?=[\s>])/gi, "<$1h2");
   let next = list.slice(), job = null;
   if (method === "POST" && !id) { job = { ...clean(body), id: uniqueSlug(body.title || "job", next), createdAt: U.now(), updatedAt: U.now() }; next.unshift(job); }
   else if (method === "PUT" && id) { const i = next.findIndex((x) => x.id === id); if (i < 0) throw fail(404, "Job not found"); job = next[i] = { ...next[i], ...clean(body), id, updatedAt: U.now() }; }

@@ -316,7 +316,11 @@ function postValues(x, g) {
 const EMP = { FULL_TIME: "FULL_TIME", PART_TIME: "PART_TIME", CONTRACT: "CONTRACTOR", CONTRACTOR: "CONTRACTOR", INTERNSHIP: "INTERN", INTERN: "INTERN", TEMPORARY: "TEMPORARY" };
 function jobValues(x, g) {
   const url = DOMAIN + "/careers/" + x.id;
-  const description = clip(plain(x.summary || x.description), 160) || "Join the Sokrio team.";
+  // written from the job's own fields: the start of the job text is mostly the title again
+  const kind = [String(x.employmentType || "").toLowerCase().replace(/_/g, "-"), String(x.workplace || "").toLowerCase()].filter((s) => s && s !== "none").join(", ");
+  const last = x.applicationEndDate ? new Date(x.applicationEndDate) : null;
+  const description = !isNone(x.summary) ? clip(plain(x.summary), 155) : clip(x.title + " job at Sokrio, " + (isNone(x.location) ? "Dhaka, Bangladesh" : x.location) + "." + (kind ? " " + kind[0].toUpperCase() + kind.slice(1) + "." : "") +
+    (x.status !== "OPEN" ? "" : last && !isNaN(last) ? " Apply online by " + last.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric" }) + "." : " Apply online."), 160);
   const v = { title: x.title + " | Sokrio Careers", description, keywords: "Sokrio careers, jobs in Dhaka, " + x.title, url, type: "website",
     robots: x.status === "OPEN" ? "index, follow" : "noindex, follow", siteName: "Sokrio", twitterSite: g.twitterHandle, ...imgInfo(g, "") };
   const graph = [crumbs([["Home", "/"], ["Careers", "/careers"], [x.title, "/careers/" + x.id]])];
