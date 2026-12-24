@@ -38,8 +38,10 @@ function oneProduct(html, path) {
 
 // ---------- footer links to the product pages and the glossary
 function footerLinks(html) {
-  if (html.includes('href="/sales-force-automation">Sales Force Automation')) return html;
-  return html.replace('<h4>Important Links</h4><a href="/terms-and-conditions">', '<h4>Important Links</h4><a href="/dms">Sokrio DMS</a><a href="/sales-force-automation">Sales Force Automation</a><a href="/glossary">Glossary</a><a href="/terms-and-conditions">');
+  if (html.includes('href="/industries">Industries</a>')) return html;
+  const more = '<a href="/secondary-sales-tracking">Secondary Sales Tracking</a><a href="/field-force-tracking">Field Force Tracking</a><a href="/industries">Industries</a>';
+  if (html.includes('href="/sales-force-automation">Sales Force Automation</a><a href="/glossary">')) return html.replace('Sales Force Automation</a><a href="/glossary">', () => "Sales Force Automation</a>" + more + '<a href="/glossary">');
+  return html.replace('<h4>Important Links</h4><a href="/terms-and-conditions">', '<h4>Important Links</h4><a href="/dms">Sokrio DMS</a><a href="/sales-force-automation">Sales Force Automation</a>' + more + '<a href="/glossary">Glossary</a><a href="/terms-and-conditions">');
 }
 
 // ---------- first view: the web fonts no longer hold the page back, and the top of the page shows at once
@@ -59,11 +61,25 @@ function fast(html) {
   return h.replace(/<style id="sk-first">[\s\S]*?<\/style>/, "").replace("</head>", () => FIRST + "</head>");
 }
 
+// links from the text of the Home and DMS pages to the pages that explain one part in detail
+const INLINE = {
+  "/": [["Trusted by leading brands across 22 industries</p>", "Trusted by leading brands across ", "/industries", "22 industries", "</p>"],
+    ["so your field force keeps selling.</p>", "so your ", "/sales-force-automation", "field force", " keeps selling.</p>"],
+    ['data-d="2">Sokrio DMS is the operating foundation', 'data-d="2">', "/dms", "Sokrio DMS", " is the operating foundation"],
+    ["Based on 6 months of Sokrio DMS data across 450+ users.</p>", "Based on 6 months of Sokrio DMS data across 450+ users. ", "/results", "Read the case studies", "</p>"]],
+  "/dms": [["Give leadership live visibility across inventory, channels and secondary sales, so", "Give leadership live visibility across inventory, channels and ", "/secondary-sales-tracking", "secondary sales", ", so"],
+    ["Equip your field force to close more deals.", "Equip your ", "/field-force-tracking", "field force", " to close more deals."]]
+};
+function inlineLinks(html, path) {
+  for (const [from, a, href, text, b] of INLINE[path] || []) html = html.replace(from, () => a + '<a href="' + href + '" style="color:inherit;text-decoration:underline;text-underline-offset:3px">' + text + "</a>" + b);
+  return html;
+}
+
 function enhance(html, path) {
   let h = fast(html);
   if (path === "/executive-intelligence" || path === "/sokrio-radar") h = oneProduct(h, path);
   if (h.includes("data-count=")) h = counters(h);
-  return footerLinks(h);
+  return footerLinks(inlineLinks(h, path));
 }
 
 // ---------- the "Sales force automation" page (facts from the DMS, Pricing and Results pages)
@@ -109,19 +125,20 @@ const SFA = {
   description: "Sokrio SFA gives your field sales team route plans, offline order taking, GPS tracking, attendance and targets in one app, linked to your distributors.",
   faqs: SFA_FAQS, faqTitle: "Sales force automation: common questions"
 };
-function sfaHtml(tpl, pageJs) {
-  const a = tpl.indexOf("<main>"), b = tpl.lastIndexOf("</main>");
-  if (a < 0 || b < a) return null;
-  const css = "<style>" +
-    ".sf-hero{padding:clamp(150px,17vw,210px) 0 clamp(60px,8vw,100px);background:var(--bg-2)}.sf-hero .section-head{margin:0;max-width:900px}.sf-hero h1{font-size:clamp(38px,5.4vw,70px)}" +
+// the styles of the pages written here and in landing.js
+const css = "<style>" +
+    ".sf-hero{padding:clamp(150px,17vw,210px) 0 clamp(60px,8vw,100px);background:var(--bg-2)}.sf-hero .section-head{margin:0;max-width:900px}.sf-hero h1{font-size:clamp(38px,5.4vw,70px);text-wrap:balance}" +
     ".sf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.sf-c{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px}" +
     ".sf-c h3{font-size:19px;margin:0 0 10px}.sf-c p{margin:0;color:var(--text-2);line-height:1.6;font-size:15px}" +
     ".sf-day{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}.sf-day li{border-top:2px solid var(--ei);padding-top:18px}.sf-day b{display:block;font:600 18px/1.3 var(--font-display);margin:0 0 8px}.sf-day span{color:var(--text-2);line-height:1.6;font-size:15px}" +
     ".sf-tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}.sf-t{width:100%;border-collapse:collapse;min-width:720px;font-size:15px;line-height:1.55}.sf-t th,.sf-t td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.sf-t tr:last-child>*{border-bottom:0}.sf-t td{color:var(--text-2)}@media(max-width:760px){.sf-t{min-width:0}.sf-t,.sf-t tbody,.sf-t tr,.sf-t th,.sf-t td{display:block}.sf-t thead{display:none}.sf-t tr{padding:16px 18px;border-bottom:1px solid var(--line)}.sf-t tr:last-child{border-bottom:0}.sf-t th,.sf-t td{padding:0;border:0}.sf-t th{font-size:16px;margin-bottom:8px}.sf-t td{display:grid;grid-template-columns:52px 1fr;padding:4px 0}.sf-t td::before{content:attr(data-k);font-weight:700;color:var(--ei)}}" +
     ".sf-r{display:block;color:inherit;text-decoration:none}.sf-r b{display:block;font:600 clamp(40px,4.4vw,58px)/1 var(--font-display);color:var(--ei);margin-bottom:12px}.sf-r p{color:var(--text)}.sf-r small{display:block;margin-top:10px;color:var(--text-3);font-size:14px}.sf-r:hover{border-color:var(--ei)}" +
     ".sf-l{color:var(--ei);font-weight:600}.sf-note{margin-top:26px;color:var(--text-2);line-height:1.6;max-width:70ch}" +
-    "@media(max-width:1100px){.sf-grid{grid-template-columns:repeat(2,1fr)}.sf-day{grid-template-columns:repeat(2,1fr)}}@media(max-width:640px){.sf-grid,.sf-day{grid-template-columns:1fr}.sf-hero .hero-ctas{justify-content:flex-start}}" +
+    ".section-head h2{text-wrap:balance}@media(max-width:760px){.sf-wide td{grid-template-columns:112px 1fr}}@media(max-width:1100px){.sf-grid{grid-template-columns:repeat(2,1fr)}.sf-day{grid-template-columns:repeat(2,1fr)}}@media(max-width:640px){.sf-grid,.sf-day{grid-template-columns:1fr}.sf-hero .hero-ctas{justify-content:flex-start}}" +
     "</style>";
+function sfaHtml(tpl, pageJs) {
+  const a = tpl.indexOf("<main>"), b = tpl.lastIndexOf("</main>");
+  if (a < 0 || b < a) return null;
   const head = (h, p) => '<div class="section-head"><h2 class="h-l">' + h + "</h2>" + (p ? '<p class="lead">' + p + "</p>" : "") + "</div>";
   const sec = (inner, alt) => '<section class="section"' + (alt ? ' style="background:var(--bg-2)"' : "") + '><div class="wrap">' + inner + "</div></section>\n";
   const body = "<main>\n" + css +
@@ -134,7 +151,7 @@ function sfaHtml(tpl, pageJs) {
       '<ol class="sf-day">' + DAY.map(([t, d]) => "<li><b>" + t + "</b><span>" + d + "</span></li>").join("") + "</ol>", true) +
     sec(head("SFA, CRM or DMS?", "They sound alike, but they do different jobs.") +
       '<div class="sf-tw"><table class="sf-t"><thead><tr><th></th><th scope="col">SFA</th><th scope="col">CRM</th><th scope="col">DMS</th></tr></thead><tbody>' + COMPARE.map((r) => '<tr><th scope="row">' + r[0] + "</th>" + r.slice(1).map((c, i) => '<td data-k="' + ["SFA", "CRM", "DMS"][i] + '">' + c + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>" +
-      '<p class="sf-note">Read more: <a class="sf-l" href="/blogs/sales-force-automation-sfa-vs-crm-field-sales">SFA vs CRM: which does your field team need?</a> Or see the distributor side in <a class="sf-l" href="/dms">Sokrio DMS</a>.</p>') +
+      '<p class="sf-note">Read more: <a class="sf-l" href="/blogs/sales-force-automation-sfa-vs-crm-field-sales">SFA vs CRM: which does your field team need?</a> Or see the distributor side in <a class="sf-l" href="/dms">Sokrio DMS</a>, <a class="sf-l" href="/field-force-tracking">field force tracking</a> in detail, and <a class="sf-l" href="/features">all features</a>.</p>') +
     sec(head("What Sokrio customers reported", "") +
       '<div class="sf-grid">' + RESULTS.map(([n, t, w, u]) => '<a class="sf-c sf-r" href="' + u + '"><b>' + n + "</b><p>" + t + "</p><small>" + w + "</small></a>").join("") + "</div>", true) +
     '<section class="section"><div class="wrap"><div class="section-head center" style="margin-bottom:0"><h2 class="h-l">See it on your own routes</h2><p class="lead">Book a personalised demo in 30 minutes, then try the full platform with your team. No credit card required.</p>' +
@@ -143,4 +160,9 @@ function sfaHtml(tpl, pageJs) {
   return tpl.slice(0, a) + body + tail.replace(/<\/body>/, pageJs + "\n</body>");
 }
 
-module.exports = { enhance, sfaHtml, SFA };
+const LAND = require("./landing");
+/** the pages written by hand: path -> { title, description, faqs, faqTitle } */
+const WRITTEN = { "/sales-force-automation": SFA, ...LAND.PAGES };
+const writtenHtml = (path, tpl, pageJs) => (path === "/sales-force-automation" ? sfaHtml(tpl, pageJs) : LAND.html(tpl, pageJs, path, css, arrow));
+
+module.exports = { enhance, WRITTEN, writtenHtml };

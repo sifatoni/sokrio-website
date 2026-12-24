@@ -131,6 +131,8 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
 - **লেখা সরাসরি HTML-এ (২৪ ডিসেম্বর ২০২৬):** `site/api/_cms/prerender.js` ব্লগ, চাকরি, case study আর তালিকার পেজের লেখা HTML ফাইলের ভেতরে বসায়, যাতে সার্চ ইঞ্জিন JavaScript ছাড়াই পড়তে পারে। admin থেকে সেভ করলে নিজে থেকেই হয়।
 - **দ্রুত প্রথম লোড:** `site/api/_cms/pages.js` নতুন ডিজাইনের পেজে `<style id="sk-first">` বসায় (হিরোর লেখা সাথে সাথে দেখায়, আর ফোনের কিছু নিয়ম)। ছবির ছোট কপিগুলোর নাম `-s.webp`।
 - **Sales Force Automation পেজ:** `site/sales-force-automation/index.html`, হাতে বানানো।
+- **Secondary Sales Tracking, Field Force Tracking, Industries পেজ:** লেখা আছে `site/api/_cms/landing.js`-এ। বদলানোর পর `node tools/apply_seo.js` চালাতে হয়। পেজের শেষের প্রশ্ন-উত্তর, title ও description বদলানো যায় Admin → SEO থেকে।
+- **`site/_next`-এর কোনো ফাইলের নাম বদলালে** `python tools/check_chunks.py` চালান; কোনো পেজ না-থাকা ফাইল চাইলে সেটা দেখায়।
 - **ফোনের নিয়ম:** পুরোনো পেজের CSS `site/_next/static/css/88ab5a6bb8e694f8-m170.css`-এর শেষে।
 - **admin-এর লাইট/ডার্ক আর ফোন লেআউট:** রং আর ফোনের নিয়ম `site/admin/_next/static/css/06c5f5fbb1771fac-t1.css`-এর শেষে। পছন্দ থাকে ওই ব্রাউজারে (`sokrio_cms_theme`), ডিফল্ট ডার্ক; `portable.js` পেজ আঁকার আগেই বসায়। ফোনে টেবিলের প্রতিটা সারি একটা কার্ড হয়।
 - **ক্যাশ:** `_next/static`, `assets/new` আর `uploads` ব্রাউজারে ১ বছর থাকে। ওখানকার ফাইল বদলালে নতুন নাম দিন আর সব জায়গায় নামটা বদলান।

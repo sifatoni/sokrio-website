@@ -105,4 +105,10 @@
 /glossary  /glossary/index.html  200
 /sales-force-automation/  /sales-force-automation  301
 /sales-force-automation  /sales-force-automation/index.html  200
+/secondary-sales-tracking/  /secondary-sales-tracking  301
+/secondary-sales-tracking  /secondary-sales-tracking/index.html  200
+/field-force-tracking/  /field-force-tracking  301
+/field-force-tracking  /field-force-tracking/index.html  200
+/industries/  /industries  301
+/industries  /industries/index.html  200
 /*  /404.html  404

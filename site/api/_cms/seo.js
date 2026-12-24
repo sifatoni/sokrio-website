@@ -24,6 +24,9 @@ const PAGES = [
   ["/executive-intelligence", "Executive Intelligence", 0.9, "monthly"],
   ["/sokrio-radar", "Sokrio Radar", 0.9, "monthly"],
   ["/sales-force-automation", "Sales Force Automation", 0.9, "monthly"],
+  ["/secondary-sales-tracking", "Secondary Sales Tracking", 0.9, "monthly"],
+  ["/field-force-tracking", "Field Force Tracking", 0.9, "monthly"],
+  ["/industries", "Industries", 0.9, "monthly"],
   ["/features", "Features", 0.8, "monthly"],
   ["/use-cases", "Use Cases", 0.8, "monthly"],
   ["/pricing", "Pricing", 0.8, "monthly"],
@@ -38,11 +41,12 @@ const PAGES = [
 ];
 // pages this module writes itself (not copied from sokrio.com or a design file)
 const BUILT = {
-  "/sales-force-automation": PG.SFA,
+  ...PG.WRITTEN,
   "/glossary": { title: "Glossary: Distribution & Field Sales Terms | Sokrio", description: "Plain-language meanings of distribution and field sales terms: primary and secondary sales, beat plans, strike rate, LPC, ECO and more." }
 };
 const PRODUCTS = {
   "/dms": "Sokrio DMS",
+  "/sales-force-automation": "Sokrio Sales Force Automation (SFA)",
   "/executive-intelligence": "Sokrio Executive Intelligence",
   "/sokrio-radar": "Sokrio Radar"
 };
@@ -274,7 +278,7 @@ function staticValues(p, g) {
   const v = {
     title: p.title || o.title || g.siteTitle, description: p.description || o.description || g.siteDescription,
     keywords: p.keywords || o.keywords || g.keywords, url: DOMAIN + (p.path === "/" ? "/" : p.path), type: "website",
-    robots: p.noIndex ? "noindex, follow" : "index, follow", siteName: "Sokrio", twitterSite: g.twitterHandle,
+    robots: p.noIndex ? "noindex, follow" : "index, follow, max-image-preview:large", siteName: "Sokrio", twitterSite: g.twitterHandle,
     ...imgInfo(g, p.ogImage)
   };
   const graph = [];
@@ -301,7 +305,7 @@ function postValues(x, g) {
   const title = !isNone(x.metaTitle) ? x.metaTitle : x.title + " | Sokrio Blog";
   const description = !isNone(x.metaDescription) ? x.metaDescription : !isNone(x.excerpt) ? x.excerpt : clip(plain(x.content).replace(/\[[^\]]*\]/g, " ").replace(/\|/g, " ").replace(/\s+/g, " "), 160);
   const kw = !isNone(x.metaKeywords) ? x.metaKeywords : (x.tags || []).map((t) => t.name || t).filter(Boolean).join(", ") || g.keywords;
-  const v = { title, description, keywords: kw, url, type: "article", robots: "index, follow", siteName: "Sokrio", twitterSite: g.twitterHandle, imageAlt: x.title, ...imgInfo(g, [x.bannerImage, x.featuredImage].find((i) => !isNone(i)) || "") };
+  const v = { title, description, keywords: kw, url, type: "article", robots: "index, follow, max-image-preview:large", siteName: "Sokrio", twitterSite: g.twitterHandle, imageAlt: x.title, ...imgInfo(g, [x.bannerImage, x.featuredImage].find((i) => !isNone(i)) || "") };
   v.jsonld = [ld([
     { "@type": "BlogPosting", "@id": url + "#article", headline: clip(x.title, 110), description, image: v.image, url, mainEntityOfPage: url,
       datePublished: x.publishedAt || x.createdAt, dateModified: x.updatedAt || x.publishedAt || x.createdAt,
@@ -322,7 +326,7 @@ function jobValues(x, g) {
   const description = !isNone(x.summary) ? clip(plain(x.summary), 155) : clip(x.title + " job at Sokrio, " + (isNone(x.location) ? "Dhaka, Bangladesh" : x.location) + "." + (kind ? " " + kind[0].toUpperCase() + kind.slice(1) + "." : "") +
     (x.status !== "OPEN" ? "" : last && !isNaN(last) ? " Apply online by " + last.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric" }) + "." : " Apply online."), 160);
   const v = { title: x.title + " | Sokrio Careers", description, keywords: "Sokrio careers, jobs in Dhaka, " + x.title, url, type: "website",
-    robots: x.status === "OPEN" ? "index, follow" : "noindex, follow", siteName: "Sokrio", twitterSite: g.twitterHandle, ...imgInfo(g, "") };
+    robots: x.status === "OPEN" ? "index, follow, max-image-preview:large" : "noindex, follow", siteName: "Sokrio", twitterSite: g.twitterHandle, ...imgInfo(g, "") };
   const graph = [crumbs([["Home", "/"], ["Careers", "/careers"], [x.title, "/careers/" + x.id]])];
   if (x.status === "OPEN") {
     const loc = String(x.location || "Dhaka").split(/[(,]/)[0].trim() || "Dhaka";
@@ -348,7 +352,7 @@ function caseValues(x, g) {
   const title = !isNone(x.metaTitle) ? x.metaTitle : x.metric + " | Sokrio Case Study";
   const description = !isNone(x.metaDescription) ? x.metaDescription : clip([x.subtitle, plain(x.clientBackground)].filter((s) => !isNone(s)).join(". "), 160);
   const v = { title, description, keywords: !isNone(x.metaKeywords) ? x.metaKeywords : "Sokrio case study, " + (x.industry || "FMCG") + ", distribution management",
-    url, type: "article", robots: "index, follow", siteName: "Sokrio", twitterSite: g.twitterHandle, imageAlt: x.metric, ...imgInfo(g, isNone(x.image) ? "" : x.image) };
+    url, type: "article", robots: "index, follow, max-image-preview:large", siteName: "Sokrio", twitterSite: g.twitterHandle, imageAlt: x.metric, ...imgInfo(g, isNone(x.image) ? "" : x.image) };
   v.jsonld = [ld([
     { "@type": "Article", "@id": url + "#article", headline: clip(x.metric, 110), description, image: v.image, url, mainEntityOfPage: url,
       datePublished: x.createdAt, dateModified: x.updatedAt || x.createdAt,
@@ -403,9 +407,9 @@ async function build(readBuf, s, items, opts) {
       src = t && M.glossaryHtml(t.toString("utf8"), s.glossary);
       if (!src) continue;
       j.values.jsonld[0]["@graph"].push(M.glossaryLd(s.glossary, j.values.url));
-    } else if (j.path === "/sales-force-automation") {
+    } else if (PG.WRITTEN[j.path]) {
       const t = await readBuf(TEMPLATES.glossary);
-      src = t && PG.sfaHtml(M.placeExtras(t.toString("utf8"), ""), M.PAGE_JS);
+      src = t && PG.writtenHtml(j.path, M.placeExtras(t.toString("utf8"), ""), M.PAGE_JS);
       if (!src) continue;
     } else if (!src && j.tpl) { const t = await tpls[j.tpl]; if (!t) continue; src = t.toString("utf8"); j.values.generated = true; }
     else if (src && src.includes('name="sokrio-page" content="generated"')) j.values.generated = true;
