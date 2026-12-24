@@ -117,6 +117,7 @@
           h("div", { className: "an-hero" }, num(d.users)),
           h("div", { className: "an-sub" }, (d.users === 1 ? "person" : "people") + " on the website in the last 30 minutes"),
           h("div", { className: "an-sub", style: { marginTop: "6px" } }, h("b", { style: { color: "var(--text-primary)" } }, num(d.users5)), " in the last 5 minutes \u00b7 ", h("b", { style: { color: "var(--text-primary)" } }, num(d.views)), d.views === 1 ? " page opened" : " pages opened"),
+          !d.users && d.views ? h("div", { className: "an-sub", style: { marginTop: "6px" } }, "Google counts a person only when they are new or stay for a moment, so a very short visit shows as a page without a person.") : null,
           h("div", { className: "q", style: { marginTop: "12px" } }, p.error ? "Not updated: " + p.error : "Updated " + clock(d.at) + ", refreshes by itself")),
         h("div", null,
           h("h2", null, "People, minute by minute"),
@@ -229,8 +230,8 @@
           h("li", null, "Open ", link("https://console.cloud.google.com/projectcreate", "Google Cloud"), " with the Google account that owns Analytics and create a project, for example ", b("Sokrio website"), "."),
           h("li", null, "Open the ", link("https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com", "Google Analytics Data API"), " page, check that your project is chosen at the top, and press ", b("Enable"), "."),
           h("li", null, "Open ", link("https://console.cloud.google.com/iam-admin/serviceaccounts", "Service accounts"), ", press ", b("Create service account"), ", name it ", b("sokrio-cms"), " and finish without choosing a role. Open it, then ", b("Keys \u2192 Add key \u2192 Create new key \u2192 JSON"), ". A file is downloaded. Keep it private."),
-          h("li", null, "In ", link("https://analytics.google.com/", "Google Analytics"), " open ", b("Admin \u2192 Property access management"), ", press ", b("+ \u2192 Add users"), ", paste the email of the service account and choose ", b("Viewer"), "."),
-          h("li", null, "In Vercel open the project, ", b("Settings \u2192 Environment Variables"), ". Name: ", h("code", null, "GA_SERVICE_ACCOUNT"), ". Value: everything inside the downloaded file. Save, then ", b("Redeploy"), ".")),
+          h("li", null, "In ", link("https://analytics.google.com/", "Google Analytics"), " open ", b("Admin \u2192 Property access management"), ", press ", b("+ \u2192 Add users"), ", paste the email of the service account and choose ", b("Viewer"), ". If the email stays red, add it with ", link("https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1alpha/properties.accessBindings/create", "Google\u2019s own form"), ": press ", b("API"), " on the right, parent ", h("code", null, "properties/571524802"), ", body ", h("code", { style: { overflowWrap: "anywhere" } }, "{\"user\": \"the email\", \"roles\": [\"predefinedRoles/viewer\"]}"), ", then ", b("Execute"), "."),
+          h("li", null, "In Vercel open the project, ", b("Environment Variables"), " (in the menu on the left). Name: ", h("code", null, "GA_SERVICE_ACCOUNT"), ". Value: everything inside the downloaded file. Save, then ", b("Redeploy"), ".")),
         h("div", { style: { marginTop: "20px" } }, h("button", { type: "button", className: "btn btn-primary", onClick: p.onRetry }, "Check again")));
     }
 
