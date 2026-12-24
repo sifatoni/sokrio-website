@@ -10,17 +10,20 @@
 "use strict";
 const U = require("./util");
 const M = require("./seo-more");
+const PRE = require("./prerender");
+const PG = require("./pages");
 
 const DOMAIN = "https://sokrio.com";
 const SHARE = "/images/og/sokrio-share.png";
 const LOGO = "/images/og/sokrio-logo.png";
-const DEFAULT_ROBOTS = "User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /apidata/\n\nSitemap: " + DOMAIN + "/sitemap.xml\n";
+const DEFAULT_ROBOTS = "User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/cms\n\nSitemap: " + DOMAIN + "/sitemap.xml\n";
 
 const PAGES = [
   ["/", "Home", 1.0, "weekly"],
   ["/dms", "Sokrio DMS", 0.9, "monthly"],
   ["/executive-intelligence", "Executive Intelligence", 0.9, "monthly"],
   ["/sokrio-radar", "Sokrio Radar", 0.9, "monthly"],
+  ["/sales-force-automation", "Sales Force Automation", 0.9, "monthly"],
   ["/features", "Features", 0.8, "monthly"],
   ["/use-cases", "Use Cases", 0.8, "monthly"],
   ["/pricing", "Pricing", 0.8, "monthly"],
@@ -35,6 +38,7 @@ const PAGES = [
 ];
 // pages this module writes itself (not copied from sokrio.com or a design file)
 const BUILT = {
+  "/sales-force-automation": PG.SFA,
   "/glossary": { title: "Glossary: Distribution & Field Sales Terms | Sokrio", description: "Plain-language meanings of distribution and field sales terms: primary and secondary sales, beat plans, strike rate, LPC, ECO and more." }
 };
 const PRODUCTS = {
@@ -183,6 +187,10 @@ function org() {
     url: DOMAIN + "/", logo: { "@type": "ImageObject", url: DOMAIN + LOGO, width: 512, height: 512 },
     email: "info@sokrio.com", telephone: "+8801896270280",
     address: { "@type": "PostalAddress", streetAddress: "House 8, Road 2/B, Sector 4, Uttara", addressLocality: "Dhaka", postalCode: "1230", addressCountry: "BD" },
+    description: "Sokrio builds distribution management, sales force automation and business intelligence software for FMCG and other consumer brands in Bangladesh.",
+    areaServed: { "@type": "Country", name: "Bangladesh" },
+    knowsAbout: ["Distribution management system", "Sales force automation", "Field force tracking", "Secondary sales", "FMCG distribution", "Route to market", "Social listening"],
+    award: ["Bangladesh ICT & Innovation Award 2026 - Champion, Organization Business Services Category"],
     contactPoint: [{ "@type": "ContactPoint", contactType: "sales", email: "info@sokrio.com", telephone: "+8801896270280", areaServed: "BD", availableLanguage: ["en", "bn"] }],
     sameAs: ["https://www.facebook.com/sokriotech", "https://www.linkedin.com/company/sokrio-technologies-ltd/", "https://www.youtube.com/@sokriotechbd3335"]
   };
@@ -208,7 +216,7 @@ async function loadSettings(readBuf) {
   const htmls = await Promise.all(missing.map((x) => readBuf(fileOf(x[0]))));
   missing.forEach((x, i) => {
     if (htmls[i]) pages.push(defaultPage(x[0], htmls[i].toString("utf8")));
-    else if (BUILT[x[0]]) { const p = defaultPage(x[0], ""); p.title = p.orig.title = BUILT[x[0]].title; p.description = p.orig.description = BUILT[x[0]].description; pages.push(p); }
+    else if (BUILT[x[0]]) { const p = defaultPage(x[0], ""); p.title = p.orig.title = BUILT[x[0]].title; p.description = p.orig.description = BUILT[x[0]].description; p.faqs = (BUILT[x[0]].faqs || []).map((f) => ({ ...f })); p.faqTitle = BUILT[x[0]].faqTitle || ""; pages.push(p); }
   });
   for (const p of pages) { if (!Array.isArray(p.faqs)) p.faqs = []; if (!Array.isArray(p.videos)) p.videos = []; }
   pages.sort((a, b) => PAGES.findIndex((x) => x[0] === a.path) - PAGES.findIndex((x) => x[0] === b.path));
@@ -373,9 +381,9 @@ async function build(readBuf, s, items, opts) {
   const jobs = [];
   const want = (p) => !opts.only || opts.only.has(p);
   for (const p of s.pages) if (want(p.path)) jobs.push({ path: p.path, values: staticValues(p, s.global), page: p });
-  for (const x of items.posts) if (want("/blogs/" + x.slug)) jobs.push({ path: "/blogs/" + x.slug, values: postValues(x, s.global), tpl: TEMPLATES.blogs });
-  for (const x of items.jobs) if (want("/careers/" + x.id)) jobs.push({ path: "/careers/" + x.id, values: jobValues(x, s.global), tpl: TEMPLATES.careers });
-  for (const x of items.cases) if (want("/results/" + x.slug)) jobs.push({ path: "/results/" + x.slug, values: caseValues(x, s.global), tpl: TEMPLATES.results });
+  for (const x of items.posts) if (want("/blogs/" + x.slug)) jobs.push({ path: "/blogs/" + x.slug, values: postValues(x, s.global), tpl: TEMPLATES.blogs, body: () => PRE.postHtml(x, items.posts), key: x.slug });
+  for (const x of items.jobs) if (want("/careers/" + x.id)) jobs.push({ path: "/careers/" + x.id, values: jobValues(x, s.global), tpl: TEMPLATES.careers, body: () => PRE.jobHtml(x), key: x.id });
+  for (const x of items.cases) if (want("/results/" + x.slug)) jobs.push({ path: "/results/" + x.slug, values: caseValues(x, s.global), tpl: TEMPLATES.results, body: () => PRE.caseHtml(x), key: x.slug, newOnly: true });
 
   const bufs = await Promise.all(jobs.map((j) => readBuf(fileOf(j.path))));
   const tpls = {};
@@ -391,9 +399,22 @@ async function build(readBuf, s, items, opts) {
       src = t && M.glossaryHtml(t.toString("utf8"), s.glossary);
       if (!src) continue;
       j.values.jsonld[0]["@graph"].push(M.glossaryLd(s.glossary, j.values.url));
+    } else if (j.path === "/sales-force-automation") {
+      const t = await readBuf(TEMPLATES.glossary);
+      src = t && PG.sfaHtml(M.placeExtras(t.toString("utf8"), ""), M.PAGE_JS);
+      if (!src) continue;
     } else if (!src && j.tpl) { const t = await tpls[j.tpl]; if (!t) continue; src = t.toString("utf8"); j.values.generated = true; }
     else if (src && src.includes('name="sokrio-page" content="generated"')) j.values.generated = true;
     if (!src) continue;
+    if (j.page && !isNext(src)) src = PG.enhance(src, j.path);
+    // a copied page: its script must carry this item's own address (React compares it with the HTML)
+    if (j.values.generated && j.tpl) {
+      const from = j.tpl.split("/").slice(-2, -1)[0], to = j.path.split("/").pop();
+      src = src.replace(/<script>self\.__next_f\.push\([\s\S]*?<\/script>/g, (x) => x.split(from).join(to));
+    }
+    // the text itself, inside the page's HTML (search engines read this; see prerender.js)
+    if (j.body && (!j.newOnly || j.values.generated)) src = PRE.detail(src, j.key, j.body());
+    else if (j.page) src = PRE.lists(src, j.path, items);
     j.values.extraHead = M.trackingTags(s.global, j.path === "/");
     if (j.page) {
       // FAQs and videos (Admin -> SEO -> FAQs & Videos): on the page, and in Google's structured data

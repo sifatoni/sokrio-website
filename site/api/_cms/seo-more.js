@@ -381,5 +381,5 @@ function glossaryLd(gl, url) {
 module.exports = {
   cleanTracking, trackingTags, SEED_REDIRECTS, cleanRedirects, redirectFiles, normFrom,
   youtubeId, cleanExtras, hasExtras, extrasHtml, pageFaqs, faqLd, videoLd, placeExtras,
-  SEED_GLOSSARY, cleanGlossary, glossaryHtml, glossaryLd
+  SEED_GLOSSARY, cleanGlossary, glossaryHtml, glossaryLd, PAGE_JS
 };

@@ -5,7 +5,7 @@
   "keywords": "Sales force automation, Distribution management system, DMS, SFA, FMCG distribution, Bangladesh",
   "ogImage": "/images/og/sokrio-share.png",
   "twitterHandle": "",
-  "robotsTxtContent": "User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /apidata/\n\nSitemap: https://sokrio.com/sitemap.xml\n",
+  "robotsTxtContent": "User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/cms\n\nSitemap: https://sokrio.com/sitemap.xml\n",
   "ga4Id": "",
   "googleVerification": "",
   "bingVerification": "",
@@ -96,15 +96,15 @@
   {
    "path": "/",
    "pageName": "Home",
-   "title": "SOKRIO | Distribution Intelligence for Sales & Distribution",
-   "description": "Sokrio is the operating platform for sales and distribution — from field execution to management intelligence.",
+   "title": "Distribution Management Software in Bangladesh | Sokrio",
+   "description": "Sokrio connects your company, distributors, sales team and retailers in one platform: orders, stock, delivery, field force tracking and live sales reports.",
    "keywords": "",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 1,
    "changeFreq": "weekly",
-   "updatedAt": "2026-12-03T11:25:28.074Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "SOKRIO | Distribution Intelligence for Sales & Distribution",
     "description": "Sokrio is the operating platform for sales and distribution — from field execution to management intelligence.",
@@ -116,15 +116,15 @@
   {
    "path": "/dms",
    "pageName": "Sokrio DMS",
-   "title": "Sokrio DMS | Distribution Management System",
-   "description": "Sokrio DMS connects field sales and distributor operations: orders, delivery, stock, collections and secondary sales in one system built for scale.",
+   "title": "Distribution Management System (DMS) for FMCG | Sokrio",
+   "description": "Sokrio DMS runs orders, distributor stock, delivery, collections and secondary sales in one system, with a field sales app that also works offline.",
    "keywords": "",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.9,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-03T11:25:28.076Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Sokrio DMS | Distribution Management System",
     "description": "Sokrio DMS connects field sales and distributor operations: orders, delivery, stock, collections and secondary sales in one system built for scale.",
@@ -136,7 +136,7 @@
   {
    "path": "/executive-intelligence",
    "pageName": "Executive Intelligence",
-   "title": "Executive Intelligence | Sokrio",
+   "title": "Sales Analytics & Executive Intelligence | Sokrio",
    "description": "Sokrio Executive Intelligence turns the sales data you already have in Sokrio DMS or your ERP into clear answers: what is happening, why, and where to act first.",
    "keywords": "",
    "ogImage": "",
@@ -144,7 +144,7 @@
    "sitemapInclude": true,
    "sitemapPriority": 0.9,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-03T11:25:28.077Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Executive Intelligence | Sokrio",
     "description": "Sokrio Executive Intelligence turns the sales data you already have in Sokrio DMS or your ERP into clear answers: what is happening, why, and where to act first.",
@@ -156,15 +156,15 @@
   {
    "path": "/sokrio-radar",
    "pageName": "Sokrio Radar",
-   "title": "Sokrio Radar | Brand Intelligence | Sokrio",
-   "description": "Sokrio Radar reads what people say about your brand and your competitors on Facebook, YouTube, TikTok and Instagram, and tells you what to do next.",
+   "title": "Social Listening & Brand Monitoring Bangladesh | Sokrio Radar",
+   "description": "Sokrio Radar reads what people say about your brand and competitors on Facebook, YouTube, TikTok and Instagram, in Bangla, Banglish and English.",
    "keywords": "",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.9,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-03T11:25:28.077Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Sokrio Radar | Brand Intelligence | Sokrio",
     "description": "Sokrio Radar reads what people say about your brand and your competitors on Facebook, YouTube, TikTok and Instagram, and tells you what to do next.",
@@ -174,17 +174,59 @@
    "videos": []
   },
   {
+   "path": "/sales-force-automation",
+   "pageName": "Sales Force Automation",
+   "title": "Sales Force Automation (SFA) Software Bangladesh | Sokrio",
+   "description": "Sokrio SFA gives your field sales team route plans, offline order taking, GPS tracking, attendance and targets in one app, linked to your distributors.",
+   "keywords": "",
+   "ogImage": "",
+   "noIndex": false,
+   "sitemapInclude": true,
+   "sitemapPriority": 0.9,
+   "changeFreq": "monthly",
+   "updatedAt": "2026-12-24T08:01:58.962Z",
+   "orig": {
+    "title": "Sales Force Automation (SFA) Software Bangladesh | Sokrio",
+    "description": "Sokrio SFA gives your field sales team route plans, offline order taking, GPS tracking, attendance and targets in one app, linked to your distributors.",
+    "keywords": ""
+   },
+   "faqs": [
+    {
+     "q": "What is sales force automation (SFA)?",
+     "a": "Sales force automation is software that runs the daily work of a field sales team: route plans, shop visits, orders, attendance, targets and reports. It replaces paper memos and phone calls with one mobile app."
+    },
+    {
+     "q": "Does the app work without internet?",
+     "a": "Yes. Sales representatives can take orders offline. The data syncs when the phone is back online."
+    },
+    {
+     "q": "What is the difference between SFA and DMS?",
+     "a": "SFA covers the field: visits, routes and orders. A distribution management system (DMS) covers what happens next: distributor stock, invoices, delivery and collections. Sokrio DMS includes both, so an order taken in a shop goes straight to the distributor."
+    },
+    {
+     "q": "Can it connect to our ERP?",
+     "a": "Yes. We build API connections to SAP, Oracle, Microsoft Dynamics, Tally and local custom databases."
+    },
+    {
+     "q": "How long does it take to start?",
+     "a": "Onboarding typically takes 2 to 4 weeks, depending on your scale, integrations and any custom route logic."
+    }
+   ],
+   "faqTitle": "Sales force automation: common questions",
+   "videos": []
+  },
+  {
    "path": "/features",
    "pageName": "Features",
-   "title": "Features | Sokrio SFA & DMS Platform",
-   "description": "Explore Sokrio features: automated order management, GPS route planning, live stock tracking, and secondary distribution analytics.",
+   "title": "SFA & DMS Features: Orders, Routes, Tracking | Sokrio",
+   "description": "See what Sokrio does for field sales and distribution: automated route planning, sales rep tracking, attendance, order processing and live supply chain visibility.",
    "keywords": "features,order management,GPS tracking,DMS,SFA features",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.8,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-03T11:25:28.077Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Features | Sokrio SFA & DMS Platform",
     "description": "Explore Sokrio features: automated order management, GPS route planning, live stock tracking, and secondary distribution analytics.",
@@ -196,15 +238,15 @@
   {
    "path": "/use-cases",
    "pageName": "Use Cases",
-   "title": "Industry Use Cases | Sokrio",
-   "description": "Tailored field sales and distribution solutions for FMCG, pharmaceuticals, retail, and manufacturing sectors.",
+   "title": "DMS Use Cases for Managers, Supervisors & SRs | Sokrio",
+   "description": "How management, sales supervisors and sales representatives use Sokrio to track stock, take correct orders and cut manual reporting.",
    "keywords": "use cases,FMCG,pharma distribution,retail distribution",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.8,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-03T11:25:28.078Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Industry Use Cases | Sokrio",
     "description": "Tailored field sales and distribution solutions for FMCG, pharmaceuticals, retail, and manufacturing sectors.",
@@ -216,15 +258,15 @@
   {
    "path": "/pricing",
    "pageName": "Pricing",
-   "title": "Pricing Plans | Sokrio",
-   "description": "Simple, transparent pricing tailored for growing distribution networks and large enterprise field operations.",
+   "title": "Pricing: DMS & Sales Force Automation Plans | Sokrio",
+   "description": "Compare Sokrio's Basic, Regular, Advanced and Enterprise packages for distribution management and sales force automation. Ask for a quote for your team.",
    "keywords": "pricing,SaaS pricing,SFA cost,DMS pricing,enterprise sales automation",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.8,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-03T11:25:28.078Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Pricing Plans | Sokrio",
     "description": "Simple, transparent pricing tailored for growing distribution networks and large enterprise field operations.",
@@ -236,15 +278,15 @@
   {
    "path": "/results",
    "pageName": "Results",
-   "title": "Customer Results & Case Studies | Sokrio",
-   "description": "See how leading FMCG and distribution enterprises achieved 75% TA bill reduction and 3x sales growth with Sokrio.",
+   "title": "Distribution & Field Sales Case Studies | Sokrio",
+   "description": "How companies in Bangladesh cut travel allowance bills by 75%, grew sales by 20% and made market visits 89% more efficient with Sokrio.",
    "keywords": "case studies,customer results,ROI,FMCG success story",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.8,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-03T11:25:28.078Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Customer Results & Case Studies | Sokrio",
     "description": "See how leading FMCG and distribution enterprises achieved 75% TA bill reduction and 3x sales growth with Sokrio.",
@@ -256,15 +298,15 @@
   {
    "path": "/blogs",
    "pageName": "Blog",
-   "title": "Field Sales & Distribution Insights Blog | Sokrio",
-   "description": "Read the latest trends, guides, and strategic insights on sales force automation and FMCG distribution management.",
+   "title": "FMCG Distribution & Field Sales Blog | Sokrio",
+   "description": "Practical guides on distribution management, sales force automation, distributor performance and route-to-market strategy in Bangladesh.",
    "keywords": "blog,sales insights,FMCG distribution trends,field automation guide",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.8,
    "changeFreq": "weekly",
-   "updatedAt": "2026-12-03T11:25:28.078Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Field Sales & Distribution Insights Blog | Sokrio",
     "description": "Read the latest trends, guides, and strategic insights on sales force automation and FMCG distribution management.",
@@ -276,15 +318,15 @@
   {
    "path": "/careers",
    "pageName": "Careers",
-   "title": "Join Our Team | Sokrio Careers",
-   "description": "Discover exciting career opportunities and build the future of enterprise distribution technology with Sokrio.",
+   "title": "Careers at Sokrio | Software Jobs in Dhaka",
+   "description": "See open jobs at Sokrio in Uttara, Dhaka, and help build distribution and field sales software used across Bangladesh.",
    "keywords": "careers,jobs,tech careers,hiring,engineering jobs",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.6,
    "changeFreq": "weekly",
-   "updatedAt": "2026-12-03T11:25:28.078Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Join Our Team | Sokrio Careers",
     "description": "Discover exciting career opportunities and build the future of enterprise distribution technology with Sokrio.",
@@ -296,15 +338,15 @@
   {
    "path": "/contact",
    "pageName": "Contact",
-   "title": "Contact Sokrio Sales & Support | Sokrio",
-   "description": "Get in touch with our enterprise consulting team to schedule a custom demo or explore tailored deployment.",
+   "title": "Contact Sokrio | Book a DMS & SFA Demo",
+   "description": "Book a 30-minute demo or talk to our sales team in Uttara, Dhaka. Call +880 1896-270280 or send us a message.",
    "keywords": "contact,book demo,enterprise sales,sokrio support",
    "ogImage": "",
    "noIndex": false,
    "sitemapInclude": true,
    "sitemapPriority": 0.7,
    "changeFreq": "yearly",
-   "updatedAt": "2026-12-03T11:25:28.078Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Contact Sokrio Sales & Support | Sokrio",
     "description": "Get in touch with our enterprise consulting team to schedule a custom demo or explore tailored deployment.",
@@ -376,7 +418,7 @@
   {
    "path": "/glossary",
    "pageName": "Glossary",
-   "title": "Glossary: Distribution & Field Sales Terms | Sokrio",
+   "title": "Distribution & Field Sales Glossary (SFA, DMS, ECO) | Sokrio",
    "description": "Plain-language meanings of distribution and field sales terms: primary and secondary sales, beat plans, strike rate, LPC, ECO and more.",
    "keywords": "",
    "ogImage": "",
@@ -384,7 +426,7 @@
    "sitemapInclude": true,
    "sitemapPriority": 0.6,
    "changeFreq": "monthly",
-   "updatedAt": "2026-12-06T06:37:04.676Z",
+   "updatedAt": "2026-12-24T08:01:27.000Z",
    "orig": {
     "title": "Glossary: Distribution & Field Sales Terms | Sokrio",
     "description": "Plain-language meanings of distribution and field sales terms: primary and secondary sales, beat plans, strike rate, LPC, ECO and more.",

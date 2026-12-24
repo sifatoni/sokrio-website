@@ -18,7 +18,7 @@ const handler = require(path.join(__dirname, "..", "site", "api", "cms.js"));
 const PORT = Number(process.argv[2]) || 8790;
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".ico": "image/x-icon", ".txt": "text/plain", ".woff2": "font/woff2", ".pdf": "application/pdf", ".avif": "image/avif" };
-const REWRITES = [[/^\/blogs\/[^/]+$/, "/blogs/what-is-a-distribution-management-system-dms"], [/^\/careers\/[^/]+$/, "/careers/devops"], [/^\/results\/[^/]+$/, "/results/sales-increase"]];
+const REWRITES = [];
 
 function file(p) {
   const fp = path.join(ROOT, decodeURIComponent(p));

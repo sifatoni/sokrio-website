@@ -99,7 +99,7 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
 - **সেভ করলে কী হয়:** ডেটা GitHub রেপোতে একটা কমিট হয়ে যায়। Vercel তখন সাইট আবার deploy করে, **প্রায় ১ মিনিটে** লাইভ সাইটে দেখা যায়। admin-এর তালিকায় সাথে সাথেই দেখা যায়।
 - **যা কাজ করে:** Website Content (Logos, Testimonials, Awards, FAQs, Pricing, Case studies), Blog Posts, Job Openings, Media Library (ছবি/PDF আপলোড, সর্বোচ্চ ৪ MB), Settings → General (maintenance mode)।
   - Logos/Testimonials/Awards/FAQs বদলালে নতুন homepage-এর ওই অংশও নতুন করে লেখা হয়।
-  - নতুন blog post, job বা case study-র নিজের পেজও কাজ করে (পুরোনো একটা পেজের ছাঁচ দিয়ে, `vercel.json`-এর rewrites)।
+  - নতুন blog post, job বা case study-র নিজের পেজও কাজ করে (পুরোনো একটা পেজের ছাঁচ দিয়ে বানানো আসল HTML ফাইল; অজানা ঠিকানা 404 দেয়)।
   - Blog-এ শুধু **Published** পোস্ট সাইটে আসে। "Scheduled" নিজে থেকে প্রকাশ হয় না, সময় হলে Publish চাপতে হবে।
 - **রোল অনুযায়ী লগইন (২৪ ডিসেম্বর ২০২৬):** `site/api/_cms/access.js`। প্রতিটা অনুরোধ সার্ভারে যাচাই হয়, মেনু লুকানো শুধু দেখার সুবিধার জন্য।
   - **Master Admin** (admin@sokrio.com): সব কিছু। পাসওয়ার্ড Vercel-এর `ADMIN_PASSWORD`।
@@ -109,7 +109,7 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
 - **ডাটাবেস (Upstash Redis, ফ্রি প্ল্যান):** Vercel → Storage থেকে যুক্ত। এতে থাকে staff লগইন (পাসওয়ার্ডের শুধু hash), Inquiries, Newsletter subscriber আর campaign-এর খসড়া। এগুলো কখনো রেপোতে রাখা হয় না। যুক্ত না থাকলে শুধু Master Admin ঢুকতে পারে, ফর্মের ইমেইল তবু যায়। কোড: `site/api/_cms/db.js`।
 - **ইমেইল কোথায় যায়:** Contact ফর্ম → akib@sokrio.com, চাকরির আবেদন (CV সহ) → nawshin@sokrio.com, Newsletter → `MAIL_TO` বা `SMTP_USER`। বদলাতে `CONTACT_MAIL_TO` / `JOBS_MAIL_TO` / `MAIL_TO` (Vercel) বা `site/api/_cms/mail.js`।
 - **Notices & Banners:** তালিকা `cms/notices.json`-এ। চালু নোটিশ সব পেজের নিচে ডানে ছোট কার্ডে দেখায় (`site/assets/notices.js`)।
-- **যা কাজ করে না:** Newsletter campaign সবাইকে পাঠানো (খসড়া রাখা যায়), Monitoring-এর লগ।
+- **যা কাজ করে না:** Newsletter campaign সবাইকে পাঠানো (খসড়া রাখা যায়), Monitoring-এর লগ (Monitoring পেজে সার্ভার আর ডাটাবেসের আসল অবস্থা দেখায়)।
 - **ডেটা কোথায় থাকে:** admin-এর পুরো তালিকা `cms/*.json`-এ (প্রকাশ হয় না)। পাবলিক পেজ যা পড়ে, সেটা `site/api/v1/...json`। আপলোড করা ফাইল `site/uploads/`-এ।
 - **লগইন:** ইমেইল আর পাসওয়ার্ড রেপোতে নেই। এগুলো থাকে Vercel → Project → Settings → Environment Variables-এ:
   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`: admin লগইন
@@ -127,6 +127,12 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
   - Blog post, job বা case study সেভ করলে সেটার পেজের ট্যাগ (নিজের টাইটেল, বিবরণ, ছবি) আর sitemap নিজে থেকে বদলায়। নতুন হলে পুরোনো একটা পেজের কপি দিয়ে তার নিজের পেজ তৈরি হয় (`<meta name="sokrio-page" content="generated">` চিহ্নসহ)। মুছলে সেই কপিও মুছে যায়।
   - পুরোনো (Next.js) পেজে `<head>`-এর মান পেজের ভেতরের স্ক্রিপ্টেও থাকে। দুটো একসাথে বদলানো হয়, তাই পেজে কোনো error আসে না।
   - Python টুল দিয়ে পেজ আবার বানালে শেষে `node tools/apply_seo.js` চালান। না হলে SEO ট্যাগ হারিয়ে যাবে।
+- **লেখা সরাসরি HTML-এ (২৪ ডিসেম্বর ২০২৬):** `site/api/_cms/prerender.js` ব্লগ, চাকরি, case study আর তালিকার পেজের লেখা HTML ফাইলের ভেতরে বসায়, যাতে সার্চ ইঞ্জিন JavaScript ছাড়াই পড়তে পারে। admin থেকে সেভ করলে নিজে থেকেই হয়।
+- **দ্রুত প্রথম লোড:** `site/api/_cms/pages.js` নতুন ডিজাইনের পেজে `<style id="sk-first">` বসায় (হিরোর লেখা সাথে সাথে দেখায়, আর ফোনের কিছু নিয়ম)। ছবির ছোট কপিগুলোর নাম `-s.webp`।
+- **Sales Force Automation পেজ:** `site/sales-force-automation/index.html`, হাতে বানানো।
+- **ফোনের নিয়ম:** পুরোনো পেজের CSS `site/_next/static/css/88ab5a6bb8e694f8-m170.css`-এর শেষে।
+- **admin-এর লাইট/ডার্ক আর ফোন লেআউট:** রং আর ফোনের নিয়ম `site/admin/_next/static/css/06c5f5fbb1771fac-t1.css`-এর শেষে। পছন্দ থাকে ওই ব্রাউজারে (`sokrio_cms_theme`), ডিফল্ট ডার্ক; `portable.js` পেজ আঁকার আগেই বসায়। ফোনে টেবিলের প্রতিটা সারি একটা কার্ড হয়।
+- **ক্যাশ:** `_next/static`, `assets/new` আর `uploads` ব্রাউজারে ১ বছর থাকে। ওখানকার ফাইল বদলালে নতুন নাম দিন আর সব জায়গায় নামটা বদলান।
 - **SEO-র বাড়তি ৪টা ট্যাব (৬ ডিসেম্বর ২০২৬):** Admin → SEO-তে Robots.txt-এর পরে। স্ক্রিন `site/assets/admin-seo-extra.js` (portable.js লোড করে), backend `site/api/_cms/seo-more.js`, API `GET/PUT /api/v1/seo/extra`। সেটিং থাকে `cms/seo.json`-এ।
   - **Analytics:** Google Analytics 4-এর ID (G-…), Google Search Console আর Bing-এর verification কোড। Analytics সব পেজে বসে, verification কোড শুধু Home-এ। Contact form পাঠানো হলে Analytics-এ `generate_lead`, ভিডিও চালু করলে `video_start` ইভেন্ট যায়।
   - **Redirects:** পুরোনো ঠিকানা থেকে নতুন ঠিকানায় 301। সেভ করলে একসাথে লেখা হয় `site/vercel.json`, `site/_redirects` (Cloudflare/Netlify), `site/.htaccess` (cPanel) আর `tools/redirects.txt`-এ। লাইভ পেজ redirect করা যায় না, আর redirect-এর শিকল (A→B→C) নিজে থেকে A→C হয়ে যায়। শুরুতে পুরোনো ১৬টা blog post-এর redirect বসানো আছে। Article 2, 3, 5 প্রকাশ হলে সেগুলোর redirect `/blogs` থেকে নতুন পোস্টে বদলে দিন (Note ঘরে লেখা আছে কোনটা)।

@@ -1,7 +1,6 @@
 User-Agent: *
 Allow: /
 Disallow: /admin
-Disallow: /api/
-Disallow: /apidata/
+Disallow: /api/cms
 
 Sitemap: https://sokrio.com/sitemap.xml

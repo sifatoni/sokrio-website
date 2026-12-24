@@ -100,6 +100,8 @@
           if (!r.ok) return json({ success: false, message: "Not found" }, 404);
           return r.text().then(function (t) {
             try {
+              var own = document.querySelector('link[rel="canonical"]');
+              if (own && own.href.slice(-here.join("/").length) === here.join("/")) return respond(t, 200, "application/json", asked);   // this page is already the item's own
               var d = JSON.parse(t), it = d.post || d.job || d.caseStudy || {};
               var name = it.metaTitle || it.title || it.metric;
               if (name) document.title = it.metaTitle ? name : name + (here[1] === "careers" ? " | Sokrio Careers" : " - Sokrio");
@@ -187,6 +189,31 @@
     if (SETTINGS.apiOrigin) return realFetch(SETTINGS.apiOrigin.replace(/\/$/, "") + x.pathname + x.search, init);
     return Promise.resolve(json({ success: false, message: SETTINGS.offlineFormMessage }, 503));
   };
+
+  // admin: light or dark (saved on this device, dark unless chosen) before the first paint,
+  // and each table cell's column name in data-label (on phones the rows are shown as cards)
+  if (/^\/admin(\/|$)/.test(location.pathname)) {
+    var root = document.documentElement, theme = "dark";
+    try { if (localStorage.getItem("sokrio_cms_theme") === "light") theme = "light"; } catch (e) {}
+    root.setAttribute("data-theme", theme);
+    var labelCells = function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".admin-table,.sk-cards"), function (t) {
+        var heads = Array.prototype.map.call(t.querySelectorAll("thead th"), function (h) { return h.textContent.trim(); });
+        Array.prototype.forEach.call(t.querySelectorAll("tbody tr"), function (r) {
+          Array.prototype.forEach.call(r.children, function (c, i) {
+            var l = c.colSpan > 1 ? "" : heads[i] || "";
+            if (c.getAttribute("data-label") !== l) c.setAttribute("data-label", l);
+          });
+        });
+      });
+    };
+    var waiting = false;
+    new MutationObserver(function () {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(function () { waiting = false; labelCells(); });
+    }).observe(root, { childList: true, subtree: true });
+  }
 
   // admin blog editor: "Image" and "Table" buttons (assets/admin-editor.js), added after the page has started
   if (SETTINGS.cmsApi && /^\/admin(\/|$)/.test(location.pathname)) {

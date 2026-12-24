@@ -163,9 +163,22 @@ async function route_(ctx, method, seg, body) {
   if (a === "settings" && b === "site") return siteSettings(ctx, method, body);
   if (a === "seo") return seo(ctx, method, b, body);
   if (a === "dashboard") return { success: true, stats: null, data: [] };
-  if (a === "system" && b === "health") return { success: true, status: "ok", database: { status: "not used" }, uptime: 0 };
+  if (a === "system" && b === "health") return health(ctx);
   if (method === "GET") return { success: true, items: [], campaigns: [], subscribers: [], notices: [], inquiries: [], logs: [], users: [], roles: [], allPermissions: [], pages: [], seo: null, pagination: { page: 1, limit: 50, total: 0, pages: 0 } };
   throw fail(501, NOT_HERE);
+}
+
+// Settings -> Monitoring: what this server can really measure
+async function health(ctx) {
+  const t0 = Date.now();
+  let database = { status: "unhealthy", latencyMs: 0 };
+  if (ctx.db) try { await ctx.db.get("health", "ping"); database = { status: "healthy", latencyMs: Date.now() - t0 }; } catch (e) {}
+  const m = process.memoryUsage(), mb = (n) => Math.round((n || 0) / 1048576);
+  return {
+    success: true, status: database.status === "healthy" ? "healthy" : "degraded", timestamp: new Date().toISOString(), uptime: Math.round(process.uptime()),
+    services: { api: { status: "healthy", latencyMs: Date.now() - t0 }, database, queues: { email: { waiting: 0, active: 0, completed: 0, failed: 0 } } },
+    memory: { heapUsed: mb(m.heapUsed), heapTotal: mb(m.heapTotal), rss: mb(m.rss), external: mb(m.external) }
+  };
 }
 
 // ---------- reading & saving
@@ -500,7 +513,11 @@ async function seoFiles(ctx, changed, paths) {
     const s = await SEO.loadSettings(rb);
     const all = { ...(await SEO.loadItems(rb)), ...Object.fromEntries(Object.entries(SEO.shown(changed)).filter(([k]) => changed[k])) };
     const live = new Set([...all.posts.map((x) => "/blogs/" + x.slug), ...all.jobs.map((x) => "/careers/" + x.id), ...all.cases.map((x) => "/results/" + x.slug)]);
-    const r = await SEO.build(rb, s, all, { only: new Set(paths), gone: paths.filter((p) => !live.has(p)) });
+    const only = new Set(paths);
+    // the list pages carry the same items in their HTML; the other posts show this one under "Related"
+    if (changed.posts) { only.add("/blogs"); all.posts.slice(0, 12).forEach((x) => only.add("/blogs/" + x.slug)); }
+    if (changed.jobs) only.add("/careers");
+    const r = await SEO.build(rb, s, all, { only, gone: paths.filter((p) => !live.has(p)) });
     return r.files;
   } catch (e) {
     console.error("SEO update skipped:", e);   // never block a save because of SEO tags
