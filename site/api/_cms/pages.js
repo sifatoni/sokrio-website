@@ -38,6 +38,8 @@ function oneProduct(html, path) {
 
 // ---------- footer links to the product pages and the glossary
 function footerLinks(html) {
+  html = html.replace(/(<div class="f-brand">\s*)<a [^>]*class="brand"[^>]*>[\s\S]*?<\/a>/, (x, open) => open + '<a href="/" class="f-logo" aria-label="Sokrio home"><img src="/assets/new/sokrio-logo-white.svg" alt="Sokrio" width="159" height="48" loading="lazy"></a>');
+  html = html.replace("<div><h4>Important Links</h4>", '<div class="f-links"><h4>Important Links</h4>');
   if (html.includes('href="/industries">Industries</a>')) return html;
   const more = '<a href="/secondary-sales-tracking">Secondary Sales Tracking</a><a href="/field-force-tracking">Field Force Tracking</a><a href="/industries">Industries</a>';
   if (html.includes('href="/sales-force-automation">Sales Force Automation</a><a href="/glossary">')) return html.replace('Sales Force Automation</a><a href="/glossary">', () => "Sales Force Automation</a>" + more + '<a href="/glossary">');
@@ -55,7 +57,14 @@ const FIRST = '<style id="sk-first">.hp-hero .rv,.dm-hero .rv,.ei-hero .rv,.rada
   ".dm-dh{align-items:center}.dm-dh .dm-k{font-size:10.5px;letter-spacing:.08em;white-space:nowrap}.dm-up{white-space:nowrap}" +
   ".ay .yr{background:none}" +
   "input,select,textarea{font-size:16px}" +
-  "}</style>";
+  "}" +
+  // footer: Important Links in two columns (up to 12 links), Social in line with the right edge
+  ".f-grid .f-logo{display:inline-block;line-height:0}.f-logo img{display:block;width:159px;height:48px}" +
+  ".f-links{display:grid;grid-template-columns:max-content max-content;grid-template-rows:repeat(7,auto);grid-auto-flow:column;column-gap:32px;align-content:start}.f-links h4{grid-column:1/-1;grid-row:1}" +
+  "@media(min-width:1101px){.f-grid{grid-template-columns:minmax(0,295px) auto max-content max-content;justify-content:space-between}.f-contact{max-width:245px}}" +
+  "@media(min-width:761px) and (max-width:1100px){.f-grid{grid-template-columns:minmax(0,1fr) max-content}}" +
+  "@media(min-width:1221px){.f-contact{max-width:268px}}@media(min-width:1101px) and (max-width:1220px){.f-grid{gap:26px}.f-links{column-gap:22px}}@media(max-width:400px){.f-links{column-gap:18px}}@media(max-width:374px){.f-grid .f-links a{font-size:13px}}@media(max-width:345px){.f-links{display:block}}" +
+  "</style>";
 function fast(html) {
   const h = html.replace(/(<link href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*" rel="stylesheet")(\/?>)/g, (x, a, b) => a + ' media="print" onload="this.media=\'all\'"' + b);
   return h.replace(/<style id="sk-first">[\s\S]*?<\/style>/, "").replace("</head>", () => FIRST + "</head>");

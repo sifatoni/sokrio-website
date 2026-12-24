@@ -16,3 +16,10 @@
 }
 .results-breadcrumb-current{color:var(--accent-teal,#64c1ca)}
 [data-theme=light] .results-breadcrumb-current{color:#00698f}
+
+/* footer: Important Links in two columns (up to 12 links), Social in line with the right edge */
+.footer-links{display:grid!important;grid-template-columns:max-content max-content;grid-template-rows:repeat(6,auto);grid-auto-flow:column;column-gap:36px!important;justify-content:start}
+@media(min-width:1024px){.footer-grid{grid-template-columns:repeat(4,max-content)!important}.footer-col-touch{width:auto!important}}
+@media(min-width:769px) and (max-width:1023px){.footer-grid{grid-template-columns:1fr max-content!important}}
+@media(max-width:768px){.footer-links{justify-content:center;justify-items:start;column-gap:28px!important}}
+@media(max-width:345px){.footer-links{display:flex!important}}

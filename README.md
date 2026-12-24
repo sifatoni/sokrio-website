@@ -133,7 +133,7 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
 - **Sales Force Automation পেজ:** `site/sales-force-automation/index.html`, হাতে বানানো।
 - **Secondary Sales Tracking, Field Force Tracking, Industries পেজ:** লেখা আছে `site/api/_cms/landing.js`-এ। বদলানোর পর `node tools/apply_seo.js` চালাতে হয়। পেজের শেষের প্রশ্ন-উত্তর, title ও description বদলানো যায় Admin → SEO থেকে।
 - **`site/_next`-এর কোনো ফাইলের নাম বদলালে** `python tools/check_chunks.py` চালান; কোনো পেজ না-থাকা ফাইল চাইলে সেটা দেখায়।
-- **ফোনের নিয়ম:** পুরোনো পেজের CSS `site/_next/static/css/88ab5a6bb8e694f8-m170.css`-এর শেষে।
+- **ফোনের নিয়ম:** পুরোনো পেজের CSS `site/_next/static/css/88ab5a6bb8e694f8-m171.css`-এর শেষে।
 - **admin-এর লাইট/ডার্ক আর ফোন লেআউট:** রং আর ফোনের নিয়ম `site/admin/_next/static/css/06c5f5fbb1771fac-t1.css`-এর শেষে। পছন্দ থাকে ওই ব্রাউজারে (`sokrio_cms_theme`), ডিফল্ট ডার্ক; `portable.js` পেজ আঁকার আগেই বসায়। ফোনে টেবিলের প্রতিটা সারি একটা কার্ড হয়।
 - **ক্যাশ:** `_next/static`, `assets/new` আর `uploads` ব্রাউজারে ১ বছর থাকে। ওখানকার ফাইল বদলালে নতুন নাম দিন আর সব জায়গায় নামটা বদলান।
 - **SEO-র বাড়তি ৪টা ট্যাব (৬ ডিসেম্বর ২০২৬):** Admin → SEO-তে Robots.txt-এর পরে। স্ক্রিন `site/assets/admin-seo-extra.js` (portable.js লোড করে), backend `site/api/_cms/seo-more.js`, API `GET/PUT /api/v1/seo/extra`। সেটিং থাকে `cms/seo.json`-এ।
