@@ -148,8 +148,9 @@ async function search(k, range, titles) {
   const mine = ((await askSearch(k, "")).siteEntry || []).filter((x) => x.permissionLevel !== "siteUnverifiedUser").map((x) => x.siteUrl);
   const site = OURS.find((x) => mine.includes(x));
   if (!site) throw new NotReady("search-access", "The email below may not read Search Console yet.");
-  const q = (body) => askSearch(k, "/" + encodeURIComponent(site) + "/searchAnalytics/query", { dataState: "all", ...body }).then((d) => d.rows || []);
-  // Google's days are in Pacific time, and the newest days come late: count back from the last day that has numbers
+  const q = (body) => askSearch(k, "/" + encodeURIComponent(site) + "/searchAnalytics/query", { dataState: "final", ...body }).then((d) => d.rows || []);
+  // Google's days are in Pacific time, and the newest days come late: count back from the last finished ("final") day,
+  // because a half-counted day would make this period look worse than the one before
   const iso = (t) => new Date(t).toISOString().slice(0, 10), back = (d, days) => iso(Date.parse(d + "T00:00:00Z") - days * 864e5);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const days = await q({ startDate: back(today, 2 * n + 3), endDate: today, dimensions: ["date"] });
