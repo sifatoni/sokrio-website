@@ -1,11 +1,14 @@
 // Admin -> Analytics: the website's Google Analytics numbers, read with Google's own API (free) and shown in the admin.
 //   GET /analytics/live                  the last 30 minutes
 //   GET /analytics/report?range=7        today | 7 | 28 | 90 (days, today included)
-//   GET /analytics/search?range=7        words typed in Google (Search Console, the same key; it must be a user of the Search Console property)
+//   GET /analytics/search?range=7        words typed in Google (Search Console, the same key)
+//   POST /analytics/connect              Master Admin only: gives the key's account access to Search Console. Google's own "Add user" form
+//                                        refuses service accounts (Google bug since April 2026), so the account verifies the website by itself:
+//                                        a tag on the home page (global.googleVerificationCms), then Google checks it.
 // Vercel setting (Environment Variables):
 //   GA_SERVICE_ACCOUNT   the whole JSON key file of a Google Cloud service account that is a Viewer of the Analytics property
 //   GA_PROPERTY_ID       optional, only when the property changes (this is the number in the Analytics address, not the G-... ID)
-// Read only. Only totals come back from Google, never anything about one person.
+// Reports are read only. Only totals come back from Google, never anything about one person.
 "use strict";
 const crypto = require("crypto");
 const { MASTER } = require("./access");
@@ -169,6 +172,34 @@ async function search(k, range, titles) {
   };
 }
 
+const VERIFY = "https://www.googleapis.com/siteVerification/v1/", VERIFY_SCOPE = "https://www.googleapis.com/auth/siteverification.verify_only", GSC_WRITE = "https://www.googleapis.com/auth/webmasters";
+const SITE = "https://sokrio.com/";
+async function askVerify(k, url, scope, method, body) {
+  const r = await fetch(url, { method, signal: AbortSignal.timeout(25000), headers: { Authorization: "Bearer " + await accessToken(k, scope), "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (r.ok) return d;
+  const e = d.error || {}, text = JSON.stringify(e);
+  console.error("Google site verification", r.status, e.status, e.message);
+  if (r.status === 401) logins.delete(scope);
+  if (/SERVICE_DISABLED|accessNotConfigured|has not been used in project|it is disabled/.test(text)) {
+    throw scope === VERIFY_SCOPE ? new NotReady("verify-off", "The Site Verification API is not switched on yet (step 2). If you just switched it on, wait a few minutes.")
+      : new NotReady("search-off", "The Google Search Console API is not switched on yet (step 1). If you just switched it on, wait a few minutes.");
+  }
+  if (r.status === 400 && /token/i.test(e.message || "")) return { waiting: true };   // the tag is not on the live page yet
+  throw Object.assign(new Error("Google said no: " + (String(e.message || "").slice(0, 160) || "error " + r.status)), { status: 502 });
+}
+/** one step per call; the page calls again until step is "done" */
+async function connect(k, saveTag) {
+  const site = { type: "SITE", identifier: SITE };
+  const t = await askVerify(k, VERIFY + "token", VERIFY_SCOPE, "POST", { verificationMethod: "META", site });
+  const tag = (/content\s*=\s*["']([^"']+)["']/i.exec(t.token || "") || [0, t.token || ""])[1].trim();
+  if (!/^[A-Za-z0-9_\-=.+]{6,120}$/.test(tag)) throw Object.assign(new Error("Google sent an unknown code. Please try again later."), { status: 502 });
+  if (await saveTag(tag)) return "publishing";
+  if ((await askVerify(k, VERIFY + "webResource?verificationMethod=META", VERIFY_SCOPE, "POST", { site })).waiting) return "publishing";
+  await askVerify(k, SITES + "/" + encodeURIComponent(SITE), GSC_WRITE, "PUT");
+  return "done";
+}
+
 // where a sent contact form came from, in plain words
 function cameFrom(channel, source) {
   const s = SOURCES[source] || unknown(source);
@@ -237,12 +268,15 @@ async function report(env, k, range, titles) {
 }
 
 // loadTitles: () -> { "/blogs/x": "The post's title", ... }
-async function handle(ctx, method, seg, loadTitles) {
-  if (method !== "GET") throw Object.assign(new Error("Not allowed"), { status: 405 });
+async function handle(ctx, method, seg, loadTitles, saveTag) {
+  const connecting = method === "POST" && seg[1] === "connect";
+  if (connecting && ctx.user.role !== MASTER) throw Object.assign(new Error("Only the Master Admin can do this."), { status: 403 });
+  if (method !== "GET" && !connecting) throw Object.assign(new Error("Not allowed"), { status: 405 });
   const { env, user, q } = ctx, master = user.role === MASTER;
   let k = null;
   try {
     k = readKey(env);
+    if (connecting) return { success: true, connected: true, step: await connect(k, saveTag) };
     if (seg[1] === "live") return { success: true, connected: true, live: await keep("live", 25, () => live(env, k)) };
     const range = Object.prototype.hasOwnProperty.call(RANGES, q.get("range")) ? q.get("range") : "7";
     if (seg[1] === "search") return { success: true, connected: true, search: await keep("search-" + range, 1800, async () => search(k, range, await loadTitles().catch(() => ({})))) };

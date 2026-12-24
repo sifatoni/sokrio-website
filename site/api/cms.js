@@ -157,7 +157,7 @@ async function route_(ctx, method, seg, body) {
   if (a === "newsletter") return newsletter(ctx, method, b, c, seg[3], body);
   if (a === "notices") return notices(ctx, method, b === "all" ? undefined : b, body);
   if (a === "dashboard" && b === "overview") return DASH.overview(ctx, { loadList, readJson, loadSeo: () => SEO.loadSettings(ctx.store.readBuf) });
-  if (a === "analytics") return GA.handle(ctx, method, seg, () => pageTitles(ctx));
+  if (a === "analytics") return GA.handle(ctx, method, seg, () => pageTitles(ctx), (tag) => saveGoogleTag(ctx, tag));
   if (a === "content" && b === "pricing") return pricing(ctx, method, c, body);
   if (a === "content" && COLS[b]) return collection(ctx, b, method, c === "all" ? undefined : c, body);
   if (a === "jobs") return jobs(ctx, method, b === "all" ? undefined : b, body);
@@ -172,6 +172,16 @@ async function route_(ctx, method, seg, body) {
 }
 
 // page address -> readable title, for the Analytics page
+// Admin -> Analytics -> Connect: the tag that proves to Google that the admin's own Google account belongs to this website
+async function saveGoogleTag(ctx, tag) {
+  const rb = ctx.store.readBuf, s = await SEO.loadSettings(rb);
+  if (s.global.googleVerificationCms === tag) return false;   // already saved
+  s.global.googleVerificationCms = tag;
+  const r = await SEO.build(rb, s, await SEO.loadItems(rb), { only: new Set(["/"]) });
+  await ctx.store.commit([{ path: "cms/seo.json", content: JSON.stringify(s, null, 1) }, ...r.files], "Admin: connect Search Console");
+  return true;
+}
+
 async function pageTitles(ctx) {
   const [p, j] = await Promise.all([readJson(ctx.store, "site/api/v1/posts/public@limit=100.json"), readJson(ctx.store, "site/api/v1/jobs.json")]);
   const o = {};

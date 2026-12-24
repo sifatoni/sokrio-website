@@ -42,6 +42,8 @@ const CLICKS = '(function(){document.addEventListener("click",function(e){var a=
 function trackingTags(g, isHome) {
   const out = [];
   if (isHome && g.googleVerification) out.push('<meta name="google-site-verification" content="' + esc(g.googleVerification) + '" data-seo="1">');
+  // the Website Manager's own Google account (Admin -> Analytics -> Connect); Google checks this tag again from time to time
+  if (isHome && g.googleVerificationCms) out.push('<meta name="google-site-verification" content="' + esc(g.googleVerificationCms) + '" data-seo="1">');
   if (isHome && g.bingVerification) out.push('<meta name="msvalidate.01" content="' + esc(g.bingVerification) + '" data-seo="1">');
   if (g.ga4Id) {
     out.push('<script async src="https://www.googletagmanager.com/gtag/js?id=' + esc(g.ga4Id) + '" data-seo="1"></script>');

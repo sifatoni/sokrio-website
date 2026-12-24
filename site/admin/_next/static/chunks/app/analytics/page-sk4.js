@@ -1,7 +1,7 @@
 /*
  * Admin -> Analytics. Written by hand (not built by Next.js), in the same form as the other admin page files.
  * Data: GET /api/v1/analytics/live, /report?range=... and /search?range=... (api/_cms/analytics.js).
- * This folder is cached for a year: after a change give the file a new name (page-sk4.js ...) and change it in
+ * This folder is cached for a year: after a change give the file a new name (page-sk5.js ...) and change it in
  * admin/analytics/index.html and admin/analytics/__rsc.txt too.
  */
 (self.webpackChunk_N_E = self.webpackChunk_N_E || []).push([[8810], {
@@ -228,18 +228,40 @@
         list ? h(Bars, { items: list, share: true, empty: "No contact form was sent in this period." }) : h("div", { className: "an-none" }, "Google did not send this part. Please try again later."));
     }
 
+    // ---------- Google Search: give the website's own Google account access (once)
+    var API_PAGE = "https://console.cloud.google.com/apis/library/", PROJECT = "?project=sokrio-website";
+    function ConnectSearch(p) {
+      var busy = useState(false), note = useState(""), bad = useState(""), alive = React.useRef(true);
+      useEffect(function () { alive.current = true; return function () { alive.current = false; }; }, []);
+      var link = function (id, text) { return h("a", { href: API_PAGE + id + PROJECT, target: "_blank", rel: "noreferrer" }, text); }, b = function (t) { return h("b", null, t); };
+      function stop(text) { if (alive.current) { busy[1](false); note[1](""); bad[1](text); } }
+      function run(left) {
+        p.post("/api/v1/analytics/connect").then(function (d) {
+          if (!alive.current) return;
+          if (!d.connected) return stop(d.message);
+          if (d.step === "done") { note[1]("Connected. Loading the words\u2026"); return p.onRetry(); }
+          if (!left) return stop("Google has not seen the change yet. Please press Connect again in a few minutes.");
+          note[1]("The website is being updated and Google is checking it. This takes one to three minutes. Please keep this page open.");
+          setTimeout(function () { if (alive.current) run(left - 1); }, 20000);
+        }).catch(function (e) { stop((e && e.message) || "No answer. Please try again."); });
+      }
+      return h(Card, { title: "What people type in Google", sub: "The words people searched when Google showed sokrio.com, and your place in the list. You do this only once." },
+        h("ol", { className: "an-steps", style: { marginTop: 0 } },
+          h("li", null, "Open ", link("searchconsole.googleapis.com", "Google Search Console API"), " and press ", b("Enable"), ".", p.reason === "search-access" ? " Done already." : ""),
+          h("li", null, "Open ", link("siteverification.googleapis.com", "Site Verification API"), " and press ", b("Enable"), "."),
+          h("li", null, "Press ", b("Connect"), " here. It adds a small hidden tag to the home page, and Google then lists ", h("code", null, p.email), " as an owner of sokrio.com in Search Console. The Website Manager uses it only to read numbers.")),
+        h("div", { style: { marginTop: "18px" } }, h("button", { type: "button", className: "btn btn-primary", disabled: busy[0], onClick: function () { busy[1](true); bad[1](""); note[1]("Asking Google\u2026"); run(12); } }, busy[0] ? "Connecting\u2026" : "Connect")),
+        h("div", { role: "status" }, note[0] ? h("div", { className: "an-tipbox" }, note[0]) : null, bad[0] ? h("div", { className: "an-tipbox" }, h("b", null, bad[0])) : null));
+    }
+
     // ---------- Google Search: what people typed
     function Search(p) {
-      var d = p.data, by = useState("words"), link = function (href, text) { return h("a", { href: href, target: "_blank", rel: "noreferrer" }, text); }, b = function (t) { return h("b", null, t); };
+      var d = p.data, by = useState("words");
       var title = "What people type in Google";
       if (!d) return h(Card, { title: title }, h("div", { className: "an-none" }, p.error || "Loading\u2026"));
       if (!d.connected) {
         if (d.reason !== "search-off" && d.reason !== "search-access") return null;   // not the Master Admin, or the key itself has a problem
-        return h(Card, { title: title, sub: "The words people searched when Google showed sokrio.com, and your place in the list. Two steps are left, only once." },
-          h("ol", { className: "an-steps", style: { marginTop: 0 } },
-            h("li", null, "Open the ", link("https://console.cloud.google.com/apis/library/searchconsole.googleapis.com?project=sokrio-website", "Google Search Console API"), " page and press ", b("Enable"), ".", d.reason === "search-access" ? " Done already." : ""),
-            h("li", null, "Open ", link("https://search.google.com/search-console/users", "Search Console"), ", choose sokrio.com, then ", b("Settings \u2192 Users and permissions \u2192 Add user"), ". Paste ", h("code", null, d.email), ", choose ", b("Restricted"), " and press ", b("Add"), ".")),
-          h("div", { style: { marginTop: "18px" } }, h("button", { type: "button", className: "btn btn-primary", onClick: p.onRetry }, "Check again")));
+        return h(ConnectSearch, { reason: d.reason, email: d.email, post: p.post, onRetry: p.onRetry });
       }
       var s = d.search, n = s.now, was = s.before, list = s[by[0]], place = function (x) { return x ? x.toFixed(1) : "\u2013"; };
       var change = function (a, c) { if (!c) return ""; var x = Math.round((a - c) / c * 100); return x === 0 ? ", same as before" : ", " + (x > 0 ? "\u25b2 " : "\u25bc ") + Math.abs(x) + "%"; };
@@ -309,6 +331,9 @@
       function get(url) {
         return api.x1.get(url).catch(function (e) { if (e && e.status === 401) return a.refreshSession().then(function (t) { if (!t) throw e; return api.x1.get(url); }); throw e; });
       }
+      function post(url) {
+        return api.x1.post(url, {}).catch(function (e) { if (e && e.status === 401) return a.refreshSession().then(function (t) { if (!t) throw e; return api.x1.post(url, {}); }); throw e; });
+      }
       useEffect(function () {
         if (!token) return;
         var stop = false, timer = null, seen = false;
@@ -347,7 +372,7 @@
           h("div", { key: "b", className: "an-bar" }, h(Switch, { label: "Period", value: range[0], onChange: range[1], items: RANGES }), h("div", { className: "an-sub" }, busy[0] ? "Loading\u2026" : rep[0] ? (range[0] === "today" ? "Today so far, next to all of yesterday" : "Compared with " + BEFORE[range[0]]) : "")),
           err[0] ? h("div", { key: "e", className: "an-warn", role: "alert" }, err[0], " ", h("button", { type: "button", className: "btn btn-secondary btn-sm", style: { marginLeft: "8px" }, onClick: retry }, "Try again")) : null,
           rep[0] ? h(Report, { key: "r", data: rep[0], busy: busy[0] }) : err[0] ? null : h("section", { key: "w", className: "an-c an-none" }, "Loading\u2026"),
-          h(Search, { key: "g", data: words[0], error: wordsErr[0], busy: wordsBusy[0], onRetry: retry })
+          h(Search, { key: "g", post: post, data: words[0], error: wordsErr[0], busy: wordsBusy[0], onRetry: retry })
         ]));
     }
   }
