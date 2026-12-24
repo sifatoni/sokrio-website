@@ -9,15 +9,19 @@
  *   - uploaded files:                        site/uploads/...
  *
  * Settings (Vercel -> Project -> Settings -> Environment Variables):
- *   ADMIN_EMAIL, ADMIN_PASSWORD   the admin login
+ *   ADMIN_EMAIL, ADMIN_PASSWORD   the Master Admin login (admin@sokrio.com works too, with the same password)
+ *   KV_REST_API_URL, KV_REST_API_TOKEN   added by Vercel when the Upstash Redis database is connected (_cms/db.js):
+ *                                 HR / Marketing / Sales logins (_cms/access.js), inquiries, newsletter subscribers
  *   GITHUB_TOKEN                  fine-grained token with "Contents: Read and write" on this repo only
  *   GITHUB_REPO, GITHUB_BRANCH    optional (default: the repo/branch Vercel deploys from)
  *   AUTH_SECRET                   optional extra secret for login tokens
- *   SMTP_USER, SMTP_PASS          mailbox that emails each Contact page message (see _cms/mail.js; MAIL_TO = who gets them)
- * The Contact page form (POST /api/cms/v1/content/contact, no login) is only emailed, not stored.
+ *   SMTP_USER, SMTP_PASS          mailbox that emails each Contact page message (see _cms/mail.js for who gets what)
+ * Contact page messages and newsletter sign-ups are emailed and also kept in the database (never in the repo).
+ * Job applications and CVs are only emailed.
  * Works in the admin: Content (Logos, Testimonials, Awards, FAQs, Pricing, Case studies), Blog, Jobs, Media,
  * Settings -> General (maintenance mode), SEO (page titles/descriptions, share picture, sitemap, robots.txt).
- * Not here (need a mail server or a database): Inquiries, Newsletter, Notices, Users, Monitoring, Dashboard numbers.
+ * With the database: Inquiries, Newsletter subscribers and drafts, Users & Roles. Notices are in the repo (cms/notices.json).
+ * Not here: sending newsletter campaigns, Monitoring logs.
  */
 "use strict";
 const path = require("path");
@@ -30,6 +34,9 @@ const { render: renderRich } = require("./_cms/rich");
 const SEO = require("./_cms/seo");
 const SEO_MORE = require("./_cms/seo-more");
 const MAIL = require("./_cms/mail");
+const ACCESS = require("./_cms/access");
+const { makeDb, NOT_CONNECTED } = require("./_cms/db");
+const DASH = require("./_cms/dashboard");
 
 const API = "site/api/v1/";
 const COLS = {
@@ -39,8 +46,7 @@ const COLS = {
   faqs: { key: "faqs", home: true, activeOnly: true },
   "case-studies": { key: "caseStudies", activeOnly: true, detail: { dir: API + "content/case-studies/", key: "caseStudy" } }
 };
-const NOT_HERE = "This part of the admin does not work on this copy of the site (it needs a mail server or a database). " +
-  "Content, Blog, Jobs, Media, SEO and Settings > General work.";
+const NOT_HERE = "This part of the admin is not available on this website.";
 
 function fail(status, message) { const e = new Error(message); e.status = status; return e; }
 
@@ -53,7 +59,7 @@ function send(res, status, obj, extraHeaders) {
 }
 
 module.exports = async function handler(req, res) {
-  const env = process.env;
+  const env = process.env, db = makeDb(env);
   try {
     const u = new URL(req.url, "http://x");
     let route = (u.searchParams.get("path") || u.pathname.replace(/^\/api\/cms\/?/, "")).replace(/^\/+|\/+$/g, "");
@@ -67,15 +73,24 @@ module.exports = async function handler(req, res) {
     if (seg[0] === "auth") {
       if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD) throw fail(503, "Admin login is not set up yet. Add ADMIN_EMAIL and ADMIN_PASSWORD in the Vercel project settings, then redeploy.");
       if (seg[1] === "login" && method === "POST") {
-        const b = U.parseJson(await U.readBody(req));
-        const ok = A.same(String(b.email || "").trim().toLowerCase(), env.ADMIN_EMAIL.trim().toLowerCase()) & A.same(String(b.password || ""), env.ADMIN_PASSWORD);
-        if (!ok) { await new Promise((r) => setTimeout(r, 700)); throw fail(401, "Invalid email or password"); }
-        const t = A.tokens(env);
+        const b = U.parseJson(await U.readBody(req, 8 * 1024)), email = String(b.email || "").trim().toLowerCase().slice(0, 200), pw = String(b.password || "").slice(0, 200);
+        const key = crypto.createHash("sha1").update(email + "|" + visitor(req)).digest("hex");
+        // a database problem must never lock the Master Admin out, so it is ignored here
+        if (db && await db.hit(key, 900).catch(() => 0) > 10) throw fail(429, "Too many tries. Please wait 15 minutes and try again.");
+        let who = null;
+        if (ACCESS.isMasterEmail(env, email)) {
+          if (A.same(pw, env.ADMIN_PASSWORD)) { who = A.user(env); if (db) await db.put("logins", "admin", { at: U.now() }).catch(() => {}); }
+        } else if (db) who = await ACCESS.signIn(db, email, pw);
+        else throw fail(503, "Only the Master Admin can log in for now. " + NOT_CONNECTED);
+        if (!who) { await new Promise((r) => setTimeout(r, 700)); throw fail(401, "Invalid email or password"); }
+        if (db) await db.clear(key).catch(() => {});
+        const t = A.tokens(env, who);
         return send(res, 200, { success: true, accessToken: t.accessToken, user: t.user }, { "Set-Cookie": A.cookie(t.refresh, A.REFRESH_SECONDS, secure) });
       }
       if (seg[1] === "refresh" && method === "POST") {
-        if (!A.verify(A.readCookie(req), env, "refresh")) throw fail(401, "Session expired");
-        const t = A.tokens(env);
+        const who = await userOf(env, db, A.verify(A.readCookie(req), env, "refresh"));
+        if (!who) throw fail(401, "Session expired");
+        const t = A.tokens(env, who);
         return send(res, 200, { success: true, accessToken: t.accessToken, user: t.user }, { "Set-Cookie": A.cookie(t.refresh, A.REFRESH_SECONDS, secure) });
       }
       if (seg[1] === "logout") return send(res, 200, { success: true }, { "Set-Cookie": A.cookie("", 0, secure) });
@@ -85,31 +100,32 @@ module.exports = async function handler(req, res) {
     // ---------- the Contact page form (no login): emailed to the Sokrio team
     if (seg[0] === "content" && seg[1] === "contact" && !seg[2]) {
       if (method !== "POST") throw fail(405, "Not allowed");
-      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
-      const r = await contactForm(env, U.parseJson(await U.readBody(req, 64 * 1024)), ip);
+      const r = await contactForm(env, db, U.parseJson(await U.readBody(req, 64 * 1024)), visitor(req));
       return send(res, r.status || 200, r.body);
     }
 
-    // ---------- newsletter sign-up and job applications (no login): emailed, nothing is stored
+    // ---------- newsletter sign-up and job applications (no login): emailed; subscribers are also kept in the database
     if (seg[0] === "newsletter" && seg[1] === "subscribe" && !seg[2]) {
       if (method !== "POST") throw fail(405, "Not allowed");
-      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
-      const r = await newsletterForm(env, U.parseJson(await U.readBody(req, 8 * 1024)), ip);
+      const r = await newsletterForm(env, db, U.parseJson(await U.readBody(req, 8 * 1024)), visitor(req));
       return send(res, r.status || 200, r.body);
     }
     if (seg[0] === "jobs" && seg[1] === "apply" && !seg[2]) {
       if (method !== "POST") throw fail(405, "Not allowed");
       if (!/multipart\/form-data/i.test(req.headers["content-type"] || "")) throw fail(400, "Bad request");
-      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
-      const r = await jobApplication(env, U.parseMultipart(await U.readBody(req), req.headers["content-type"]), ip);
+      const r = await jobApplication(env, db, U.parseMultipart(await U.readBody(req), req.headers["content-type"]), visitor(req));
       return send(res, r.status || 200, r.body);
     }
 
-    // ---------- everything else needs a logged-in admin
-    if (!A.verify(A.bearer(req), env, "access")) throw fail(401, "Please log in again");
+    // ---------- everything else needs a login, and a role that may use that part (_cms/access.js)
+    const user = await userOf(env, db, A.verify(A.bearer(req), env, "access"));
+    if (!user) throw fail(401, "Please log in again");
+    if (!ACCESS.mayUse(user, method, seg)) throw fail(403, "Your account does not have access to this part of the admin.");
     const store = makeStore(env);
     if (!store) throw fail(503, "Saving is not set up yet. Add GITHUB_TOKEN in the Vercel project settings, then redeploy.");
-    const ctx = { store, env, q: u.searchParams };
+    const save = store.commit;
+    store.commit = (files, message) => save(files, message + " (by " + user.email + ")");
+    const ctx = { store, env, db, user, q: u.searchParams };
     const body = method === "GET" || method === "DELETE" ? {} :
       /multipart\/form-data/i.test(req.headers["content-type"] || "") ? U.parseMultipart(await U.readBody(req), req.headers["content-type"]) :
         U.parseJson(await U.readBody(req));
@@ -123,8 +139,22 @@ module.exports = async function handler(req, res) {
   }
 };
 
+const visitor = (req) => String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
+
+// a checked login token -> the user it belongs to, as he or she is now
+async function userOf(env, db, token) {
+  if (!token) return null;
+  if (token.sub === "admin") return A.user(env);
+  return db ? ACCESS.current(db, token) : null;
+}
+
 async function route_(ctx, method, seg, body) {
   const [a, b, c] = seg;
+  if (a === "settings" && (b === "users" || b === "roles")) return ACCESS.manage(ctx, method, seg, body);
+  if (a === "content" && b === "inquiries") return inquiries(ctx, method, c, body);
+  if (a === "newsletter") return newsletter(ctx, method, b, c, seg[3], body);
+  if (a === "notices") return notices(ctx, method, b === "all" ? undefined : b, body);
+  if (a === "dashboard" && b === "overview") return DASH.overview(ctx, { loadList, readJson, loadSeo: () => SEO.loadSettings(ctx.store.readBuf) });
   if (a === "content" && b === "pricing") return pricing(ctx, method, c, body);
   if (a === "content" && COLS[b]) return collection(ctx, b, method, c === "all" ? undefined : c, body);
   if (a === "jobs") return jobs(ctx, method, b === "all" ? undefined : b, body);
@@ -239,7 +269,8 @@ async function jobs(ctx, method, id, body) {
   });
   if (method === "GET") {
     if (id) { const j = list.find((x) => x.id === id); if (!j) throw fail(404, "Job not found"); return { success: true, job: j }; }
-    return { success: true, jobs: list };
+    const sent = ctx.db ? await ctx.db.counts("applied").catch(() => ({})) : {};
+    return { success: true, jobs: list.map((j) => ({ ...j, _count: { applications: sent[j.id] || 0 } })) };
   }
   let next = list.slice(), job = null;
   if (method === "POST" && !id) { job = { ...clean(body), id: uniqueSlug(body.title || "job", next), createdAt: U.now(), updatedAt: U.now() }; next.unshift(job); }
@@ -477,26 +508,98 @@ async function seoFiles(ctx, changed, paths) {
   }
 }
 
-// ---------- Contact page form -> email (nothing is stored)
+// ---------- Notices & Banners: the active ones show on the website (assets/notices.js)
+async function notices(ctx, method, id, body) {
+  const list = await loadList(ctx, "notices", "notices");
+  if (method === "GET") {
+    if (!id) return { success: true, notices: list };
+    const n = list.find((x) => x.id === id); if (!n) throw fail(404, "Notice not found");
+    return { success: true, notice: n };
+  }
+  let next = list.slice(), notice = null;
+  const f = () => {
+    const title = cut(body.title, 200); if (!title) throw fail(400, "Title is required");
+    const end = body.expiresAt ? new Date(body.expiresAt) : null;
+    return { title, content: cut(body.content, 10000), type: ["INFO", "WARNING", "URGENT", "FEATURE"].includes(body.type) ? body.type : "INFO",
+      isActive: isTrue(body.isActive), expiresAt: end && !isNaN(end) ? end.toISOString() : null, updatedAt: U.now() };
+  };
+  if (method === "POST" && !id) { notice = { id: U.newId("n"), ...f(), author: { name: ctx.user.name }, createdAt: U.now() }; next.unshift(notice); }
+  else if (method === "PUT" && id) { const i = next.findIndex((x) => x.id === id); if (i < 0) throw fail(404, "Notice not found"); notice = next[i] = { ...next[i], ...f() }; }
+  else if (method === "DELETE" && id) next = next.filter((x) => x.id !== id);
+  else throw fail(405, "Not allowed");
+  const pub = next.filter((x) => x.isActive).map(({ id: i, title, content, type, expiresAt, createdAt, updatedAt }) => ({ id: i, title, content, type, expiresAt, createdAt, updatedAt }));
+  await ctx.store.commit([
+    { path: "cms/notices.json", content: J({ notices: next }) },
+    { path: API + "notices.json", content: J({ success: true, notices: pub }) }
+  ], "Admin: " + (method === "DELETE" ? "delete" : "save") + " notice");
+  return { success: true, notice, message: "Saved. The website updates in about a minute." };
+}
+
+// ---------- Inquiries & Leads (Contact page messages, kept in the database)
+const byNewest = (a, b) => String(b.createdAt).localeCompare(String(a.createdAt));
+async function inquiries(ctx, method, id, body) {
+  if (!ctx.db) throw fail(503, NOT_CONNECTED);
+  if (method === "GET" && !id) {
+    const st = ctx.q.get("status"), all = (await ctx.db.all("inquiries")).sort(byNewest);
+    return { success: true, inquiries: st ? all.filter((x) => x.status === st) : all };
+  }
+  const it = id && await ctx.db.get("inquiries", id);
+  if (!it) throw fail(404, "Inquiry not found");
+  if (method === "PATCH" || method === "PUT") {
+    if (["NEW", "CONTACTED", "IN_PROGRESS", "CLOSED"].includes(body.status)) it.status = body.status;
+    if (body.notes != null) it.notes = cut(body.notes, 5000);
+    it.updatedAt = U.now(); it.updatedBy = ctx.user.email;
+    await ctx.db.put("inquiries", id, it);
+    return { success: true, inquiry: it };
+  }
+  if (method === "DELETE") { await ctx.db.del("inquiries", id); return { success: true }; }
+  throw fail(405, "Not allowed");
+}
+
+// ---------- Newsletter: subscribers and campaign drafts (kept in the database)
+async function newsletter(ctx, method, what, id, action, body) {
+  if (!ctx.db) throw fail(503, NOT_CONNECTED);
+  if (what === "subscribers" && method === "GET") return { success: true, subscribers: (await ctx.db.all("subscribers")).sort(byNewest) };
+  if (what !== "campaigns") throw fail(404, "Not found");
+  if (method === "GET") return { success: true, campaigns: (await ctx.db.all("campaigns")).sort(byNewest) };
+  if (action === "send") throw fail(501, "Sending to all subscribers is not connected yet. The draft is saved; copy it into the mailing tool you use.");
+  const subject = cut(body.subject, 200); if (!subject) throw fail(400, "Subject is required");
+  let c;
+  if (method === "POST" && !id) c = { id: U.newId("k"), status: "DRAFT", createdAt: U.now(), createdBy: ctx.user.email };
+  else if (method === "PUT" && id) { c = await ctx.db.get("campaigns", id); if (!c) throw fail(404, "Campaign not found"); }
+  else throw fail(405, "Not allowed");
+  Object.assign(c, { subject, content: cut(body.content, 100000), updatedAt: U.now() });
+  await ctx.db.put("campaigns", c.id, c);
+  return { success: true, campaign: c };
+}
+
+// ---------- Contact page form -> email to Sales, and kept in the database for Inquiries & Leads
 const recent = new Map();   // ip -> send times (best effort: each server instance keeps its own)
 const cut = (v, n) => String(v == null ? "" : v).replace(/\u0000/g, "").trim().slice(0, n);
 const SORRY = "Sorry, your message could not be sent. Please email info@sokrio.com or call +880 1896-270280.";
 
-async function contactForm(env, b, ip) {
+async function contactForm(env, db, b, ip) {
   const f = {
     name: cut(b.name, 120), email: cut(b.email, 200), phone: cut(b.phone, 40), country: cut(b.country, 80),
     product: cut(b.product, 120), message: cut(b.message, 5000)
   };
   if (!f.name || !f.email || !f.phone) return { status: 400, body: { success: false, message: "Please fill in all required fields." } };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) return { status: 400, body: { success: false, message: "Please enter a valid email address." } };
-  if (!MAIL.configured(env)) return { status: 503, body: { success: false, message: SORRY } };
+  if (!MAIL.configured(env) && !db) return { status: 503, body: { success: false, message: SORRY } };
   const now = Date.now(), times = (recent.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
   if (times.length >= 5) return { status: 429, body: { success: false, message: "Too many messages. Please try again in a few minutes, or email info@sokrio.com." } };
   times.push(now); recent.set(ip, times);
   const thanks = { success: true, message: "Thank you, " + f.name + "! Our team will get back to you soon." };
   if ((f.message.match(/https?:\/\//gi) || []).length > 3) return { body: thanks };   // link spam: quietly dropped
+  let kept = false;
+  if (db) {
+    const id = U.newId("q");
+    kept = await db.put("inquiries", id, { id, ...f, status: "NEW", notes: "", createdAt: U.now() }).then(() => true, (e) => { console.error("Inquiry not kept:", e.message); return false; });
+  }
   try {
+    if (!MAIL.configured(env)) throw new Error("SMTP_USER / SMTP_PASS are not set");
     await MAIL.send(env, {
+      to: MAIL.contactTo(env),
       subject: "New website inquiry: " + f.name + (f.product ? " (" + f.product + ")" : ""),
       replyTo: f.email,
       text: [
@@ -510,7 +613,7 @@ async function contactForm(env, b, ip) {
     });
   } catch (e) {
     console.error("Contact form email failed:", e.message);
-    return { status: 502, body: { success: false, message: SORRY } };
+    if (!kept) return { status: 502, body: { success: false, message: SORRY } };
   }
   return { body: thanks };
 }
@@ -524,13 +627,22 @@ function tooMany(key, n) {
 const dhakaTime = () => new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) + " (Dhaka time)";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-// Newsletter box in the footer: the address is emailed to MAIL_TO (no list is kept on the website)
-async function newsletterForm(env, b, ip) {
+// Newsletter box in the footer: the address is emailed to MAIL_TO and kept in the database
+async function newsletterForm(env, db, b, ip) {
   const email = cut(b.email, 200);
   if (!EMAIL_RE.test(email)) return { status: 400, body: { success: false, message: "Please enter a valid email address." } };
-  if (!MAIL.configured(env)) return { status: 503, body: { success: false, message: SORRY } };
+  if (!MAIL.configured(env) && !db) return { status: 503, body: { success: false, message: SORRY } };
   if (tooMany("nl " + ip, 5)) return { status: 429, body: { success: false, message: "Too many tries. Please try again in a few minutes." } };
+  let kept = false;
+  if (db) {
+    const key = email.toLowerCase();
+    try {
+      if (!(await db.get("subscribers", key))) await db.put("subscribers", key, { id: U.newId("s"), email: key, status: "SUBSCRIBED", createdAt: U.now() });
+      kept = true;
+    } catch (e) { console.error("Subscriber not kept:", e.message); }
+  }
   try {
+    if (!MAIL.configured(env)) throw new Error("SMTP_USER / SMTP_PASS are not set");
     await MAIL.send(env, {
       subject: "New newsletter subscriber: " + email, replyTo: email,
       text: ["Someone joined the Sokrio newsletter from the website.", "", "Email: " + email, "", "Received: " + dhakaTime(),
@@ -538,16 +650,16 @@ async function newsletterForm(env, b, ip) {
     });
   } catch (e) {
     console.error("Newsletter email failed:", e.message);
-    return { status: 502, body: { success: false, message: SORRY } };
+    if (!kept) return { status: 502, body: { success: false, message: SORRY } };
   }
   return { body: { success: true, message: "Thank you for subscribing!" } };
 }
 
-// "Apply for this position" on a job page: the application and the CV are emailed to JOBS_MAIL_TO
-// (or MAIL_TO). The CV is not saved on the website.
+// "Apply for this position" on a job page: the application and the CV are emailed to HR
+// (_cms/mail.js). They are not saved on the website, only counted per job.
 const CV_TYPES = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
 const JOBS_SORRY = "Sorry, your application could not be sent. Please email your CV to info@sokrio.com.";
-async function jobApplication(env, form, ip) {
+async function jobApplication(env, db, form, ip) {
   const v = form.fields || {};
   const f = { jobId: cut(v.jobId, 120), job: cut(v.jobTitle, 200), name: cut(v.name, 120), email: cut(v.email, 200), phone: cut(v.phone, 40), cover: cut(v.coverLetter, 8000) };
   if (!f.name || !f.email || !f.phone) return { status: 400, body: { success: false, message: "Please fill in your name, email and phone." } };
@@ -565,7 +677,7 @@ async function jobApplication(env, form, ip) {
   const job = f.job || f.jobId || "a job";
   try {
     await MAIL.send(env, {
-      to: env.JOBS_MAIL_TO || undefined,
+      to: MAIL.jobsTo(env),
       subject: "Job application: " + job + " - " + f.name, replyTo: f.email,
       attachments: att ? [att] : [],
       text: [
@@ -582,5 +694,6 @@ async function jobApplication(env, form, ip) {
     console.error("Job application email failed:", e.message);
     return { status: 502, body: { success: false, message: JOBS_SORRY } };
   }
+  if (db && f.jobId) await db.count("applied", f.jobId).catch(() => {});
   return { body: { success: true, message: "Thank you, " + f.name + "! Your application has been received." } };
 }

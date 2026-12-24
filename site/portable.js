@@ -200,6 +200,9 @@
     // FAQ / video sections set in Admin -> SEO -> FAQs & Videos (assets/seo-extras.js)
     var addExtras = function () { var s = document.createElement("script"); s.src = "/assets/seo-extras.js?v=1"; s.defer = true; document.body.appendChild(s); };
     if (document.readyState === "complete") addExtras(); else window.addEventListener("load", addExtras);
+    // Notices & Banners from the admin (assets/notices.js)
+    var addNotices = function () { var s = document.createElement("script"); s.src = "/assets/notices.js?v=1"; s.defer = true; document.body.appendChild(s); };
+    if (document.readyState === "complete") addNotices(); else window.addEventListener("load", addNotices);
   }
 
   // /_next/image?url=<file>&w=..&q=..  ->  <file>   (images rendered after page load)

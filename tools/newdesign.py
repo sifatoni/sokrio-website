@@ -212,6 +212,8 @@ def cms_home(h):
 
 
 def write(rel, h):
+    # Notices & Banners from the admin
+    h = h.replace("</body>", '<script src="/assets/notices.js?v=1" defer></script>\n</body>')
     fp = os.path.join(SITE, rel)
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     open(fp, "w", encoding="utf-8", newline="\n").write(h)

@@ -3,11 +3,16 @@
 //   SMTP_USER   the mailbox that sends, e.g. info@sokrio.com (Zoho Mail)
 //   SMTP_PASS   its password; with two-factor sign-in, an app password made in Zoho Mail
 //   SMTP_HOST   optional, default smtp.zoho.com        SMTP_PORT  optional, default 465 (SSL)
-//   MAIL_TO     optional, who gets the inquiries and newsletter sign-ups (comma separated), default SMTP_USER
-//   JOBS_MAIL_TO optional, who gets job applications with the CV attached (comma separated), default MAIL_TO
+//   MAIL_TO     optional, who gets the newsletter sign-ups (comma separated), default SMTP_USER
+//   CONTACT_MAIL_TO optional, who gets the Contact page messages (comma separated), default: Sales, see TO below
+//   JOBS_MAIL_TO optional, who gets job applications with the CV attached (comma separated), default: HR, see TO below
 "use strict";
 const tls = require("tls");
 const crypto = require("crypto");
+
+const TO = { contact: "akib@sokrio.com", jobs: "nawshin@sokrio.com" };
+const contactTo = (env) => env.CONTACT_MAIL_TO || TO.contact;
+const jobsTo = (env) => env.JOBS_MAIL_TO || TO.jobs;
 
 function b64(s) { return Buffer.from(String(s), "utf8").toString("base64"); }
 function hdr(s) { s = String(s).replace(/[\r\n]+/g, " "); return /^[\x20-\x7e]*$/.test(s) ? s : "=?UTF-8?B?" + b64(s) + "?="; }
@@ -84,4 +89,4 @@ function send(env, msg) {
   });
 }
 
-module.exports = { send, configured };
+module.exports = { send, configured, contactTo, jobsTo };

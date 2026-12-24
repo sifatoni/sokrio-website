@@ -2538,5 +2538,6 @@ main>section.section,.story-pin.hasbg{isolation:isolate}
 </footer>
 
 <script>(()=>{const $=s=>document.querySelector(s),root=document.documentElement;try{const t=localStorage.getItem('theme');if(t)root.dataset.theme=t}catch(e){}const tb=$('#themeBtn');tb&&tb.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}});const hdr=$('#hdr'),dd=$('#dd'),ddb=$('.dd-btn');if(hdr){const on=()=>{hdr.classList.add('scrolled');if(dd&&!dd.matches(':hover'))dd.classList.remove('open')};addEventListener('scroll',on,{passive:true});on()}if(dd&&ddb){ddb.addEventListener('click',e=>{e.stopPropagation();const o=dd.classList.toggle('open');ddb.setAttribute('aria-expanded',o)});dd.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches)dd.classList.add('open')});dd.addEventListener('mouseleave',()=>dd.classList.remove('open'));document.addEventListener('click',()=>dd.classList.remove('open'))}const bu=$('#burger'),mn=$('#mnav');if(bu&&mn)bu.addEventListener('click',()=>{const o=mn.classList.toggle('open');bu.setAttribute('aria-expanded',o)})})();</script>
+<script src="/assets/notices.js?v=1" defer></script>
 </body>
 </html>

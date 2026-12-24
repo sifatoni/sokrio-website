@@ -101,7 +101,15 @@ Vercel-এ লাইভ সাইটের `/admin` এখন নিজের �
   - Logos/Testimonials/Awards/FAQs বদলালে নতুন homepage-এর ওই অংশও নতুন করে লেখা হয়।
   - নতুন blog post, job বা case study-র নিজের পেজও কাজ করে (পুরোনো একটা পেজের ছাঁচ দিয়ে, `vercel.json`-এর rewrites)।
   - Blog-এ শুধু **Published** পোস্ট সাইটে আসে। "Scheduled" নিজে থেকে প্রকাশ হয় না, সময় হলে Publish চাপতে হবে।
-- **যা কাজ করে না** (mail server বা ডাটাবেস লাগে): Inquiries, Newsletter, Notices, Users, Monitoring, Dashboard-এর সংখ্যা। এগুলো খালি দেখায়, আর সেভ করতে গেলে বার্তা দেখায়।
+- **রোল অনুযায়ী লগইন (২৪ ডিসেম্বর ২০২৬):** `site/api/_cms/access.js`। প্রতিটা অনুরোধ সার্ভারে যাচাই হয়, মেনু লুকানো শুধু দেখার সুবিধার জন্য।
+  - **Master Admin** (admin@sokrio.com): সব কিছু। পাসওয়ার্ড Vercel-এর `ADMIN_PASSWORD`।
+  - **HR** (hr@sokrio.com): Job Openings, Notices। **Marketing** (marketing@sokrio.com): Blog, Media, Website Content, Newsletter, SEO। **Sales** (sales@sokrio.com): Inquiries, Newsletter, Website Content।
+  - পাসওয়ার্ড দেওয়া/বদলানো, অ্যাকাউন্ট বন্ধ করা, রোলের অনুমতি বদলানো: Master Admin → Settings → Users & Roles ("Reset Pass" নতুন পাসওয়ার্ড দেখায়, একবারই)।
+  - প্রত্যেকের নিজের ড্যাশবোর্ড: `site/api/_cms/dashboard.js` (শুধু আসল সংখ্যা)।
+- **ডাটাবেস (Upstash Redis, ফ্রি প্ল্যান):** Vercel → Storage থেকে যুক্ত। এতে থাকে staff লগইন (পাসওয়ার্ডের শুধু hash), Inquiries, Newsletter subscriber আর campaign-এর খসড়া। এগুলো কখনো রেপোতে রাখা হয় না। যুক্ত না থাকলে শুধু Master Admin ঢুকতে পারে, ফর্মের ইমেইল তবু যায়। কোড: `site/api/_cms/db.js`।
+- **ইমেইল কোথায় যায়:** Contact ফর্ম → akib@sokrio.com, চাকরির আবেদন (CV সহ) → nawshin@sokrio.com, Newsletter → `MAIL_TO` বা `SMTP_USER`। বদলাতে `CONTACT_MAIL_TO` / `JOBS_MAIL_TO` / `MAIL_TO` (Vercel) বা `site/api/_cms/mail.js`।
+- **Notices & Banners:** তালিকা `cms/notices.json`-এ। চালু নোটিশ সব পেজের নিচে ডানে ছোট কার্ডে দেখায় (`site/assets/notices.js`)।
+- **যা কাজ করে না:** Newsletter campaign সবাইকে পাঠানো (খসড়া রাখা যায়), Monitoring-এর লগ।
 - **ডেটা কোথায় থাকে:** admin-এর পুরো তালিকা `cms/*.json`-এ (প্রকাশ হয় না)। পাবলিক পেজ যা পড়ে, সেটা `site/api/v1/...json`। আপলোড করা ফাইল `site/uploads/`-এ।
 - **লগইন:** ইমেইল আর পাসওয়ার্ড রেপোতে নেই। এগুলো থাকে Vercel → Project → Settings → Environment Variables-এ:
   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`: admin লগইন

@@ -1,5 +1,6 @@
 // Admin login. The email and password live only in the host's settings (environment variables),
 // never in the repo:  ADMIN_EMAIL, ADMIN_PASSWORD  (and optionally AUTH_SECRET).
+// That is the Master Admin. HR, Marketing and Sales logins are in access.js.
 "use strict";
 const crypto = require("crypto");
 
@@ -42,14 +43,14 @@ function same(a, b) {
 }
 
 function user(env) {
-  return { id: "admin", email: env.ADMIN_EMAIL, name: env.ADMIN_NAME || "Admin", role: "SuperAdmin" };
+  return { id: "admin", email: "admin@sokrio.com", name: env.ADMIN_NAME || "Master Admin", role: "SuperAdmin", areas: [] };
 }
 
-function tokens(env) {
-  const t = Math.floor(Date.now() / 1000), u = user(env);
+function tokens(env, u) {
+  const t = Math.floor(Date.now() / 1000);
   return {
-    accessToken: sign({ sub: u.id, email: u.email, name: u.name, role: u.role, iat: t, exp: t + ACCESS_SECONDS }, env),
-    refresh: sign({ sub: u.id, typ: "refresh", iat: t, exp: t + REFRESH_SECONDS }, env),
+    accessToken: sign({ sub: u.id, email: u.email, name: u.name, role: u.role, areas: u.areas, pv: u.pv, iat: t, exp: t + ACCESS_SECONDS }, env),
+    refresh: sign({ sub: u.id, email: u.email, pv: u.pv, typ: "refresh", iat: t, exp: t + REFRESH_SECONDS }, env),
     user: u
   };
 }
