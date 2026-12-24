@@ -23,3 +23,14 @@
 @media(min-width:769px) and (max-width:1023px){.footer-grid{grid-template-columns:1fr max-content!important}}
 @media(max-width:768px){.footer-links{justify-content:center;justify-items:start;column-gap:28px!important}}
 @media(max-width:345px){.footer-links{display:flex!important}}
+
+/* footer logo: white on the dark footer, coloured on the light one */
+.footer-logo{width:159px;height:48px;background:url(/assets/new/sokrio-logo-white.svg) 0 0/159px 48px no-repeat}
+.footer-logo-layer{display:none}
+[data-theme=light] .footer-logo{width:175px;height:47px;background:url(/assets/new/sokrio-logo-colour.webp) -9px 0/184px 47px no-repeat}
+[data-theme=light] .footer-wrap{background:#e8eef2!important;color:#0f1a20!important}
+[data-theme=light] .footer-title{color:#0f1a20!important}
+[data-theme=light] .footer-wrap a,[data-theme=light] .footer-contact-list span{color:#44525a!important}
+[data-theme=light] .footer-wrap a:hover{color:#00698f!important}
+[data-theme=light] .footer-contact-list img,[data-theme=light] .footer-social-icons img{filter:brightness(0) invert(27%) sepia(96%) saturate(1352%) hue-rotate(169deg) brightness(91%) contrast(101%)}
+[data-theme=light] .footer-bottom{color:#55636b!important;border-top-color:rgba(15,26,32,.14)!important}

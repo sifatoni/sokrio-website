@@ -38,7 +38,7 @@ function oneProduct(html, path) {
 
 // ---------- footer links to the product pages and the glossary
 function footerLinks(html) {
-  html = html.replace(/(<div class="f-brand">\s*)<a [^>]*class="brand"[^>]*>[\s\S]*?<\/a>/, (x, open) => open + '<a href="/" class="f-logo" aria-label="Sokrio home"><img src="/assets/new/sokrio-logo-white.svg" alt="Sokrio" width="159" height="48" loading="lazy"></a>');
+  html = html.replace(/(<div class="f-brand">\s*)<a [^>]*class="(?:brand|f-logo)"[^>]*>[\s\S]*?<\/a>/, (x, open) => open + '<a href="/" class="f-logo" aria-label="Sokrio home"><img class="on-dark" src="/assets/new/sokrio-logo-white.svg" alt="Sokrio" width="159" height="48" loading="lazy"><img class="on-light" src="/assets/new/sokrio-logo-colour.webp" alt="Sokrio" width="184" height="47" loading="lazy"></a>');
   html = html.replace("<div><h4>Important Links</h4>", '<div class="f-links"><h4>Important Links</h4>');
   if (html.includes('href="/industries">Industries</a>')) return html;
   const more = '<a href="/secondary-sales-tracking">Secondary Sales Tracking</a><a href="/field-force-tracking">Field Force Tracking</a><a href="/industries">Industries</a>';
@@ -59,7 +59,11 @@ const FIRST = '<style id="sk-first">.hp-hero .rv,.dm-hero .rv,.ei-hero .rv,.rada
   "input,select,textarea{font-size:16px}" +
   "}" +
   // footer: Important Links in two columns (up to 12 links), Social in line with the right edge
-  ".f-grid .f-logo{display:inline-block;line-height:0}.f-logo img{display:block;width:159px;height:48px}" +
+  ".f-grid .f-logo{display:inline-block;line-height:0}.f-logo img{display:block;width:159px;height:48px}.f-logo .on-light{display:none;width:184px;height:47px;margin-left:-9px}" +
+  // the light theme has a light footer with the coloured logo
+  ':root[data-theme="light"] .f-logo .on-dark{display:none}:root[data-theme="light"] .f-logo .on-light{display:block}' +
+  ':root[data-theme="light"] .site-footer{background:#e8eef2;color:#0f1a20}:root[data-theme="light"] .f-grid p,:root[data-theme="light"] .f-grid a{color:#44525a!important}:root[data-theme="light"] .f-grid a:hover{color:#00698f!important}' +
+  ':root[data-theme="light"] .f-grid .f-row svg{color:#00698f}:root[data-theme="light"] .site-footer .socials a{color:#00698f!important;border-color:rgba(15,26,32,.2)}:root[data-theme="light"] .f-bottom{color:#55636b;border-color:rgba(15,26,32,.14)}' +
   ".f-links{display:grid;grid-template-columns:max-content max-content;grid-template-rows:repeat(7,auto);grid-auto-flow:column;column-gap:32px;align-content:start}.f-links h4{grid-column:1/-1;grid-row:1}" +
   "@media(min-width:1101px){.f-grid{grid-template-columns:minmax(0,295px) auto max-content max-content;justify-content:space-between}.f-contact{max-width:245px}}" +
   "@media(min-width:761px) and (max-width:1100px){.f-grid{grid-template-columns:minmax(0,1fr) max-content}}" +
