@@ -14,6 +14,7 @@
  *                                 HR / Marketing / Sales logins (_cms/access.js), inquiries, newsletter subscribers
  *   GITHUB_TOKEN                  fine-grained token with "Contents: Read and write" on this repo only
  *   GITHUB_REPO, GITHUB_BRANCH    optional (default: the repo/branch Vercel deploys from)
+ *   GA_SERVICE_ACCOUNT            Google service account key (JSON) that may read Google Analytics (_cms/analytics.js)
  *   AUTH_SECRET                   optional extra secret for login tokens
  *   SMTP_USER, SMTP_PASS          mailbox that emails each Contact page message (see _cms/mail.js for who gets what)
  * Contact page messages and newsletter sign-ups are emailed and also kept in the database (never in the repo).
@@ -37,6 +38,7 @@ const MAIL = require("./_cms/mail");
 const ACCESS = require("./_cms/access");
 const { makeDb, NOT_CONNECTED } = require("./_cms/db");
 const DASH = require("./_cms/dashboard");
+const GA = require("./_cms/analytics");
 
 const API = "site/api/v1/";
 const COLS = {
@@ -155,6 +157,7 @@ async function route_(ctx, method, seg, body) {
   if (a === "newsletter") return newsletter(ctx, method, b, c, seg[3], body);
   if (a === "notices") return notices(ctx, method, b === "all" ? undefined : b, body);
   if (a === "dashboard" && b === "overview") return DASH.overview(ctx, { loadList, readJson, loadSeo: () => SEO.loadSettings(ctx.store.readBuf) });
+  if (a === "analytics") return GA.handle(ctx, method, seg, () => pageTitles(ctx));
   if (a === "content" && b === "pricing") return pricing(ctx, method, c, body);
   if (a === "content" && COLS[b]) return collection(ctx, b, method, c === "all" ? undefined : c, body);
   if (a === "jobs") return jobs(ctx, method, b === "all" ? undefined : b, body);
@@ -166,6 +169,15 @@ async function route_(ctx, method, seg, body) {
   if (a === "system" && b === "health") return health(ctx);
   if (method === "GET") return { success: true, items: [], campaigns: [], subscribers: [], notices: [], inquiries: [], logs: [], users: [], roles: [], allPermissions: [], pages: [], seo: null, pagination: { page: 1, limit: 50, total: 0, pages: 0 } };
   throw fail(501, NOT_HERE);
+}
+
+// page address -> readable title, for the Analytics page
+async function pageTitles(ctx) {
+  const [p, j] = await Promise.all([readJson(ctx.store, "site/api/v1/posts/public@limit=100.json"), readJson(ctx.store, "site/api/v1/jobs.json")]);
+  const o = {};
+  for (const x of (p && p.posts) || []) o["/blogs/" + x.slug] = x.title;
+  for (const x of (j && j.jobs) || []) o["/careers/" + (x.slug || x.id)] = "Job: " + x.title;
+  return o;
 }
 
 // Settings -> Monitoring: what this server can really measure

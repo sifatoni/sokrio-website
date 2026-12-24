@@ -12,11 +12,11 @@ const { NOT_CONNECTED } = require("./db");
 const MASTER = "SuperAdmin", MASTER_EMAIL = "admin@sokrio.com";
 const AREAS = [
   ["posts", "Blog Posts"], ["jobs", "Job Openings"], ["media", "Media Library"], ["content", "Website Content"], ["notices", "Notices & Banners"],
-  ["newsletter", "Newsletter"], ["inquiries", "Inquiries & Leads"], ["seo", "SEO Settings"], ["settings", "Site Settings & Monitoring"]
+  ["newsletter", "Newsletter"], ["inquiries", "Inquiries & Leads"], ["seo", "SEO Settings"], ["analytics", "Analytics"], ["settings", "Site Settings & Monitoring"]
 ];
 const ROLES = {
   HR: { description: "Job openings and notices", areas: ["jobs", "notices"] },
-  Marketing: { description: "Blog, media, website content, newsletter and SEO", areas: ["posts", "media", "content", "newsletter", "seo"] },
+  Marketing: { description: "Blog, media, website content, newsletter, SEO and analytics", areas: ["posts", "media", "content", "newsletter", "seo", "analytics"] },
   Sales: { description: "Inquiries, newsletter and website content", areas: ["content", "newsletter", "inquiries"] }
 };
 const START = "2026-12-24T00:00:00.000Z";
@@ -32,10 +32,10 @@ const isMasterEmail = (env, email) => mail(email) === MASTER_EMAIL || mail(email
 function mayUse(user, method, seg) {
   if (user.role === MASTER) return true;
   const [a, b] = seg, has = (x) => user.areas.includes(x);
-  if (a === "dashboard" || a === "analytics") return method === "GET";
+  if (a === "dashboard") return method === "GET";
   if (a === "content") return has(b === "inquiries" ? "inquiries" : "content");
   if (a === "media" && method === "POST" && b === "upload") return has("media") || has("content") || has("posts");   // picture fields in those screens
-  if (["posts", "jobs", "media", "notices", "newsletter", "seo"].includes(a)) return has(a);
+  if (["posts", "jobs", "media", "notices", "newsletter", "seo", "analytics"].includes(a)) return has(a);
   if (a === "system") return has("settings");
   if (a === "settings") return !["users", "roles"].includes(b) && has("settings");
   return false;
