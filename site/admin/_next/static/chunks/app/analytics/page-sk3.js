@@ -1,7 +1,7 @@
 /*
  * Admin -> Analytics. Written by hand (not built by Next.js), in the same form as the other admin page files.
- * Data: GET /api/v1/analytics/live and /api/v1/analytics/report?range=... (api/_cms/analytics.js).
- * This folder is cached for a year: after a change give the file a new name (page-sk2.js ...) and change it in
+ * Data: GET /api/v1/analytics/live, /report?range=... and /search?range=... (api/_cms/analytics.js).
+ * This folder is cached for a year: after a change give the file a new name (page-sk4.js ...) and change it in
  * admin/analytics/index.html and admin/analytics/__rsc.txt too.
  */
 (self.webpackChunk_N_E = self.webpackChunk_N_E || []).push([[8810], {
@@ -56,6 +56,14 @@
 .an-tip b{display:block;color:var(--text-primary);font-size:16px}\
 .an details{margin-top:12px}.an summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--t-38bdf8);width:max-content}\
 .an-tb{max-height:260px;overflow:auto;margin-top:10px}.an-tb table{width:100%;border-collapse:collapse;font-size:13px}.an-tb th,.an-tb td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--an-grid);font-variant-numeric:tabular-nums}.an-tb th{color:var(--text-muted);font-weight:600}.an-tb th:first-child,.an-tb td:first-child{text-align:left}\
+.an-heat{--h0:rgba(148,163,184,.08);--h1:#12304a;--h2:#0d4468;--h3:#075a8a;--h4:#0369a1;--h5:#38bdf8;--i5:#06121f}\
+[data-theme=light] .an-heat{--h0:#f1f5f9;--h1:#e0f2fe;--h2:#bae6fd;--h3:#7dd3fc;--h4:#0369a1;--h5:#0c4a6e;--i5:#fff}\
+.an-heat table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:12.5px;font-variant-numeric:tabular-nums}.an-heat th{font-weight:500;color:var(--text-muted);font-size:11.5px;line-height:1.25;padding:2px 0;text-align:center}.an-heat th:first-child{width:44px;text-align:left}\
+.an-heat td{height:32px;text-align:center;border-radius:5px;background:var(--h0);color:var(--text-primary);padding:0}.an-heat .s1{background:var(--h1)}.an-heat .s2{background:var(--h2)}.an-heat .s3{background:var(--h3)}.an-heat .s4{background:var(--h4);color:#fff}.an-heat .s5{background:var(--h5);color:var(--i5);font-weight:700}\
+.an-key{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-muted);margin-top:12px}.an-key i{width:18px;height:10px;border-radius:3px}.an-key .s1{background:var(--h1)}.an-key .s2{background:var(--h2)}.an-key .s3{background:var(--h3)}.an-key .s4{background:var(--h4)}.an-key .s5{background:var(--h5)}\
+.an-gs{display:flex;flex-wrap:wrap;gap:10px 34px;margin-bottom:16px}.an-gs div{font-size:12.5px;color:var(--text-secondary)}.an-gs b{display:block;font-size:24px;line-height:1.25;letter-spacing:-.02em;color:var(--text-primary);font-family:var(--font-body)}\
+.an-w table{width:100%;border-collapse:collapse;font-size:13.5px}.an-w th{font-size:12px;font-weight:600;color:var(--text-muted);text-align:right;padding:0 0 8px 12px}.an-w td{padding:9px 0 9px 12px;border-top:1px solid var(--an-grid);text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}.an-w th:first-child,.an-w td:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}.an-w a:hover{text-decoration:underline}\
+.an-tipbox{margin-top:16px;border-left:2px solid var(--an-1);padding-left:14px;font-size:14px;line-height:1.55;color:var(--text-secondary)}.an-tipbox b{color:var(--text-primary)}\
 .an-dim{opacity:.5;transition:opacity .15s}\
 .an-steps{margin:16px 0 0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:14px;max-width:760px}\
 .an-steps li{counter-increment:s;position:relative;padding-left:42px;font-size:14px;line-height:1.55;color:var(--text-secondary)}.an-steps li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--an-wash);color:var(--t-38bdf8);font-weight:700;font-size:13px;display:grid;place-items:center}\
@@ -183,11 +191,68 @@
     function sentences(r) {
       var o = [], visits = total(r.channels), dev = total(r.devices), first = r.channels[0], phone = r.devices.filter(function (x) { return x.name === "Phone"; })[0], page = r.pages.filter(function (x) { return x.path !== "/"; })[0], city = r.cities.filter(function (x) { return x.name !== "Not known"; })[0], best;
       if (first && visits) o.push(["Most visits came from ", first.name.charAt(0).toLowerCase() === "g" ? first.name : first.name.charAt(0).toLowerCase() + first.name.slice(1), ": " + pct(first.value, visits) + " of all visits."]);
+      if (r.leadsFrom && r.leadsFrom[0] && r.leadsFrom[0].name !== "Not known") o.push([r.now.leads === 1 ? "The contact form came from: " : "Most contact forms came from: ", r.leadsFrom[0].name, "."]);
       if (page) o.push(["After the home page, people opened ", page.name, " the most (" + many(page.value, "time", "times") + ")."]);
       if (dev) o.push(["", pct(phone ? phone.value : 0, dev), " of visitors used a phone."]);
       if (city) o.push(["Most visitors were in ", city.name, "."]);
       if (r.range !== "today") { best = r.trend.slice().sort(function (a, b) { return b.users - a.users; })[0]; if (best && best.users) o.push(["The busiest day was ", day(best.t, true), " with " + many(best.users, "visitor", "visitors") + "."]); }
       return o.slice(0, 4);
+    }
+
+    // ---------- buttons pressed and forms sent (counted since 24 December 2026)
+    var PRESSED = ["click_free_trial", "click_demo", "click_contact", "click_phone", "click_email", "click_app", "newsletter_signup", "job_application"], BUILT_IN = ["page_view", "session_start"];
+
+    // ---------- when people visit: 7 days by 8 blocks of three hours
+    var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], HOURS = [["12", "am"], ["3", "am"], ["6", "am"], ["9", "am"], ["12", "pm"], ["3", "pm"], ["6", "pm"], ["9", "pm"]];
+    function block(i) { var a = HOURS[i], b = HOURS[(i + 1) % 8]; return a[0] + " " + a[1] + " to " + b[0] + " " + b[1]; }
+    function Week(p) {
+      var max = Math.max.apply(null, p.data.map(function (d) { return Math.max.apply(null, d); })), best = null;
+      if (!max) return h("div", { className: "an-none" }, "Nothing to show for this period yet.");
+      p.data.forEach(function (d, i) { d.forEach(function (v, j) { if (v === max && !best) best = [i, j]; }); });
+      return h("div", { className: "an-heat" },
+        h("table", null,
+          h("thead", null, h("tr", null, h("th", { scope: "col", "aria-label": "Day" }), HOURS.map(function (x, j) { return h("th", { key: j, scope: "col", "aria-label": block(j) }, x[0], h("br"), x[1]); }))),
+          h("tbody", null, p.data.map(function (d, i) {
+            return h("tr", { key: i }, h("th", { scope: "row", "aria-label": DAYS[i] }, DAYS[i].slice(0, 3)), d.map(function (v, j) {
+              return h("td", { key: j, className: v ? "s" + Math.min(5, Math.ceil(v / max * 5)) : "", title: DAYS[i] + ", " + block(j) + ": " + many(v, "visit", "visits") }, v ? big(v) : "");
+            }));
+          }))),
+        h("div", { className: "an-key", "aria-hidden": "true" }, "Fewer", [1, 2, 3, 4, 5].map(function (x) { return h("i", { key: x, className: "s" + x }); }), "More visits"),
+        h("div", { className: "an-tipbox" }, "Busiest: ", h("b", null, DAYS[best[0]] + ", " + block(best[1])), " (" + many(max, "visit", "visits") + ")."));
+    }
+
+    // ---------- where the contact forms came from
+    function Leads(p) {
+      var by = useState("from"), r = p.data, list = by[0] === "from" ? r.leadsFrom : r.leadsPage;
+      return h(Card, { title: "Where contact forms came from", sub: by[0] === "from" ? "How the senders found the website" : "The first page the senders opened", right: h(Switch, { small: true, label: "Source or first page", value: by[0], onChange: by[1], items: [["from", "Source"], ["page", "First page"]] }) },
+        list ? h(Bars, { items: list, share: true, empty: "No contact form was sent in this period." }) : h("div", { className: "an-none" }, "Google did not send this part. Please try again later."));
+    }
+
+    // ---------- Google Search: what people typed
+    function Search(p) {
+      var d = p.data, by = useState("words"), link = function (href, text) { return h("a", { href: href, target: "_blank", rel: "noreferrer" }, text); }, b = function (t) { return h("b", null, t); };
+      var title = "What people type in Google";
+      if (!d) return h(Card, { title: title }, h("div", { className: "an-none" }, p.error || "Loading\u2026"));
+      if (!d.connected) {
+        if (d.reason !== "search-off" && d.reason !== "search-access") return null;   // not the Master Admin, or the key itself has a problem
+        return h(Card, { title: title, sub: "The words people searched when Google showed sokrio.com, and your place in the list. Two steps are left, only once." },
+          h("ol", { className: "an-steps", style: { marginTop: 0 } },
+            h("li", null, "Open the ", link("https://console.cloud.google.com/apis/library/searchconsole.googleapis.com?project=sokrio-website", "Google Search Console API"), " page and press ", b("Enable"), ".", d.reason === "search-access" ? " Done already." : ""),
+            h("li", null, "Open ", link("https://search.google.com/search-console/users", "Search Console"), ", choose sokrio.com, then ", b("Settings \u2192 Users and permissions \u2192 Add user"), ". Paste ", h("code", null, d.email), ", choose ", b("Restricted"), " and press ", b("Add"), ".")),
+          h("div", { style: { marginTop: "18px" } }, h("button", { type: "button", className: "btn btn-primary", onClick: p.onRetry }, "Check again")));
+      }
+      var s = d.search, n = s.now, was = s.before, list = s[by[0]], place = function (x) { return x ? x.toFixed(1) : "\u2013"; };
+      var change = function (a, c) { if (!c) return ""; var x = Math.round((a - c) / c * 100); return x === 0 ? ", same as before" : ", " + (x > 0 ? "\u25b2 " : "\u25bc ") + Math.abs(x) + "%"; };
+      return h(Card, { dim: p.busy, title: title, sub: day(s.from) + " to " + day(s.to) + ". Google sends these numbers two or three days late.", right: h(Switch, { small: true, label: "Words or pages", value: by[0], onChange: by[1], items: [["words", "Words"], ["pages", "Pages"]] }) },
+        h("div", { className: "an-gs" },
+          h("div", null, h("b", null, big(n.seen)), "times shown in Google" + change(n.seen, was.seen)),
+          h("div", null, h("b", null, big(n.clicks)), "clicks to the website" + change(n.clicks, was.clicks)),
+          h("div", null, h("b", null, place(n.place)), "average place, 1 is the top")),
+        list.length ? h("div", { className: "an-w" }, h("table", null,
+          h("thead", null, h("tr", null, h("th", { scope: "col" }, by[0] === "words" ? "Words" : "Page"), h("th", { scope: "col" }, "Shown"), h("th", { scope: "col" }, "Clicks"), h("th", { scope: "col" }, "Place"))),
+          h("tbody", null, list.map(function (x, i) { return h("tr", { key: i }, h("td", null, x.path ? h("a", { href: "https://sokrio.com" + x.path, target: "_blank", rel: "noreferrer" }, x.name) : x.name), h("td", null, num(x.seen)), h("td", null, num(x.clicks)), h("td", null, place(x.place))); }))))
+          : h("div", { className: "an-none" }, n.seen ? "Google hides words that only a few people typed. They appear here when more people search." : "Google has not shown the website in this period yet."),
+        s.near.length ? h("div", { className: "an-tipbox" }, "Easiest to improve: ", s.near.map(function (x, i) { return h(React.Fragment, { key: i }, i ? ", " : "", h("b", null, x.name), " (place " + place(x.place) + ")"); }), ". People see you there but not at the top. A better page or a blog post on these words can bring more visitors.") : null);
     }
 
     function Report(p) {
@@ -211,11 +276,14 @@
             h("tbody", null, r.trend.slice().reverse().map(function (x) { return h("tr", { key: x.t }, h("td", null, r.range === "today" ? hour(x.t) : day(x.t, true)), h("td", null, num(x.users)), h("td", null, num(x.views))); })))))),
         h("div", { className: "an-two" },
           h(Card, { title: "Most viewed pages", sub: "How many times each page was opened" }, h(Bars, { items: r.pages })),
+          h(Card, { title: "Buttons and sign-ups", sub: "Presses and sent forms, counted since 24 December 2026" }, h(Bars, { items: r.events.filter(function (x) { return PRESSED.indexOf(x.key) >= 0; }), empty: "No contact button was pressed in this period." })),
+          h(Leads, { data: r }),
           h(Card, { title: "How people found us", sub: "Visits, and the share of all visits" }, h(Bars, { items: r.channels, share: true })),
           h(Card, { title: "Where visitors are", sub: "Visitors by place", right: h(Switch, { small: true, label: "Cities or countries", value: where[0], onChange: where[1], items: [["cities", "Cities"], ["countries", "Countries"]] }) }, h(Bars, { items: r[where[0]] })),
           h(Card, { title: "Websites that sent visitors", sub: "Visits from each website" }, h(Bars, { items: r.sources.map(function (x) { return { name: direct(x.name), value: x.value }; }) })),
           h(Card, { title: "Phone or computer", sub: "Visitors, and the share of all visitors" }, h(Bars, { items: r.devices, share: true })),
-          h(Card, { title: "What people did", sub: "How many times each thing happened" }, h(Bars, { items: r.events.filter(function (x) { return x.key !== "page_view" && x.key !== "session_start"; }).slice(0, 8) }))),
+          h(Card, { title: "What people did", sub: "How many times each thing happened" }, h(Bars, { items: r.events.filter(function (x) { return BUILT_IN.indexOf(x.key) < 0 && PRESSED.indexOf(x.key) < 0; }).slice(0, 8) }))),
+        r.week ? h(Card, { title: "When people visit", sub: "Visits by day and time" + (r.zone === "Asia/Dhaka" ? ", Bangladesh time" : ", time zone " + r.zone) }, h(Week, { data: r.week })) : null,
         h("p", { className: "an-foot" }, "Source: Google Analytics. Visitors who block cookies or Analytics are not counted, and the numbers of the last two days can still change a little."));
     }
 
@@ -236,7 +304,7 @@
     }
 
     function AnalyticsPage() {
-      var a = auth.useAuth(), token = a.accessToken, live = useState(null), liveErr = useState(null), rep = useState(null), range = useState("7"), busy = useState(false), err = useState(null), off = useState(null), again = useState(0);
+      var a = auth.useAuth(), token = a.accessToken, live = useState(null), liveErr = useState(null), rep = useState(null), range = useState("7"), busy = useState(false), err = useState(null), off = useState(null), again = useState(0), words = useState(null), wordsErr = useState(null), wordsBusy = useState(false);
       // a login that ran out while the page stayed open is renewed once
       function get(url) {
         return api.x1.get(url).catch(function (e) { if (e && e.status === 401) return a.refreshSession().then(function (t) { if (!t) throw e; return api.x1.get(url); }); throw e; });
@@ -263,6 +331,13 @@
           .catch(function (e) { if (!stop) err[1](e.message || "No answer"); }).then(function () { if (!stop) busy[1](false); });
         return function () { stop = true; };
       }, [!!token, range[0], again[0]]);
+      useEffect(function () {
+        if (!token) return;
+        var stop = false; wordsBusy[1](true); wordsErr[1](null);
+        get("/api/v1/analytics/search?range=" + range[0]).then(function (d) { if (!stop) words[1](d); })
+          .catch(function (e) { if (!stop) { words[1](null); wordsErr[1](e.message || "No answer"); } }).then(function () { if (!stop) wordsBusy[1](false); });
+        return function () { stop = true; };
+      }, [!!token, range[0], again[0]]);
       var retry = function () { again[1](again[0] + 1); };
       return h(Shell, { title: "Analytics", subtitle: "Who visits sokrio.com, how they found it and what they look at.", breadcrumbs: [{ label: "Analytics" }],
         actionButton: h("a", { href: "https://analytics.google.com/", target: "_blank", rel: "noreferrer", className: "btn btn-secondary btn-sm" }, "Google Analytics \u2197") },
@@ -271,7 +346,8 @@
           h(Live, { key: "l", data: live[0], error: liveErr[0] }),
           h("div", { key: "b", className: "an-bar" }, h(Switch, { label: "Period", value: range[0], onChange: range[1], items: RANGES }), h("div", { className: "an-sub" }, busy[0] ? "Loading\u2026" : rep[0] ? (range[0] === "today" ? "Today so far, next to all of yesterday" : "Compared with " + BEFORE[range[0]]) : "")),
           err[0] ? h("div", { key: "e", className: "an-warn", role: "alert" }, err[0], " ", h("button", { type: "button", className: "btn btn-secondary btn-sm", style: { marginLeft: "8px" }, onClick: retry }, "Try again")) : null,
-          rep[0] ? h(Report, { key: "r", data: rep[0], busy: busy[0] }) : err[0] ? null : h("section", { key: "w", className: "an-c an-none" }, "Loading\u2026")
+          rep[0] ? h(Report, { key: "r", data: rep[0], busy: busy[0] }) : err[0] ? null : h("section", { key: "w", className: "an-c an-none" }, "Loading\u2026"),
+          h(Search, { key: "g", data: words[0], error: wordsErr[0], busy: wordsBusy[0], onRetry: retry })
         ]));
     }
   }

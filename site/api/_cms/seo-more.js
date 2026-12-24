@@ -32,13 +32,20 @@ function cleanTracking(b, old) {
   return o;
 }
 
+// counts presses on the contact buttons, phone numbers, email addresses and app links (only that it happened, nothing typed).
+// The names are shown in Admin -> Analytics (EVENTS in analytics.js). Sent forms are counted in portable.js.
+const CLICKS = '(function(){document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"",t=a.textContent||"",n="";' +
+  'if(/^tel:/i.test(h))n="click_phone";else if(/^mailto:/i.test(h))n="click_email";else if(/^https:\\/\\/(play\\.google|apps\\.apple)\\.com/i.test(h))n="click_app";' +
+  'else if(/^(https:\\/\\/sokrio\\.com)?\\/contact\\/?([?#].*)?$/i.test(h)||h==="#write-to-us")n=/trial/i.test(t)?"click_free_trial":/demo|assessment/i.test(t)?"click_demo":"click_contact";' +
+  'if(n)gtag("event",n)},true)})();';
+
 function trackingTags(g, isHome) {
   const out = [];
   if (isHome && g.googleVerification) out.push('<meta name="google-site-verification" content="' + esc(g.googleVerification) + '" data-seo="1">');
   if (isHome && g.bingVerification) out.push('<meta name="msvalidate.01" content="' + esc(g.bingVerification) + '" data-seo="1">');
   if (g.ga4Id) {
     out.push('<script async src="https://www.googletagmanager.com/gtag/js?id=' + esc(g.ga4Id) + '" data-seo="1"></script>');
-    out.push('<script data-seo="1">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","' + g.ga4Id + '");</script>');
+    out.push('<script data-seo="1">if(!/(^|\\.)sokrio\\.com$/.test(location.hostname))window["ga-disable-' + g.ga4Id + '"]=true;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","' + g.ga4Id + '");' + CLICKS + '</script>');
   }
   return out;
 }

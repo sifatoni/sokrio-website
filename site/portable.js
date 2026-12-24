@@ -58,6 +58,9 @@
     return null;
   }
 
+  // Google Analytics: that a form was sent, never what was written in it (shown in Admin -> Analytics)
+  function count(name, more) { try { if (typeof window.gtag === "function") window.gtag("event", name, more || {}); } catch (e) {} }
+
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || String(input);
     var method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
@@ -141,7 +144,7 @@
       o.credentials = "same-origin";
       return realFetch(SETTINGS.cmsApi + "/v1/content/contact", o).then(function (r) {
         // Google Analytics (Admin -> SEO -> Analytics): count a sent enquiry as a lead
-        try { if (r.ok && typeof window.gtag === "function") window.gtag("event", "generate_lead", { form_name: "contact" }); } catch (e) {}
+        if (r.ok) count("generate_lead", { form_name: "contact" });
         return r;
       });
     }
@@ -149,7 +152,7 @@
     // Newsletter box: emailed by the site's own backend (api/cms.js)
     if (SETTINGS.cmsApi && !SETTINGS.apiOrigin && method === "POST" && x.pathname === "/api/v1/newsletter/subscribe") {
       return realFetch(SETTINGS.cmsApi + "/v1/newsletter/subscribe", { method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" }, body: init && init.body });
+        headers: { "Content-Type": "application/json" }, body: init && init.body }).then(function (r) { if (r.ok) count("newsletter_signup"); return r; });
     }
 
     // Job application: the page first "uploads" the CV, then sends the details. The CV is kept in this
@@ -182,7 +185,7 @@
           if (held) fd.append("cv", held, held.name);
           return realFetch(SETTINGS.cmsApi + "/v1/jobs/apply", { method: "POST", credentials: "same-origin", body: fd });
         })
-        .then(function (r) { if (r.ok) window.__sokrioCv = null; return r; });
+        .then(function (r) { if (r.ok) { window.__sokrioCv = null; count("job_application"); } return r; });
     }
 
     // forms and login
