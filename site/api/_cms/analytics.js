@@ -292,4 +292,5 @@ async function handle(ctx, method, seg, loadTitles, saveTag) {
   throw Object.assign(new Error("Not found"), { status: 404 });
 }
 
-module.exports = { handle };
+// the monthly SEO report (_cms/report.js) asks Google through the same functions
+module.exports = { handle, NotReady, readKey, accessToken, ask, askSearch, rows, totals, merge, pageName, cameFrom, D, M, OURS, GSC_SCOPE };

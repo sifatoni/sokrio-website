@@ -39,6 +39,7 @@ const ACCESS = require("./_cms/access");
 const { makeDb, NOT_CONNECTED } = require("./_cms/db");
 const DASH = require("./_cms/dashboard");
 const GA = require("./_cms/analytics");
+const REPORT = require("./_cms/report");
 
 const API = "site/api/v1/";
 const COLS = {
@@ -119,6 +120,14 @@ module.exports = async function handler(req, res) {
       return send(res, r.status || 200, r.body);
     }
 
+    // ---------- the monthly SEO report. Vercel calls this by itself (vercel.json -> crons). No login: it takes no input, tells nothing
+    // about the website, and only sends a report that is due and not sent yet, always to the addresses in _cms/mail.js.
+    if (seg[0] === "cron" && seg[1] === "seo-report") {
+      if (env.CRON_SECRET && req.headers.authorization !== "Bearer " + env.CRON_SECRET) throw fail(401, "Not allowed");
+      const r = await REPORT.cron(env, db, () => reportData(makeStore(env)));
+      return send(res, r.ok ? 200 : 503, { success: r.ok, did: r.did });
+    }
+
     // ---------- everything else needs a login, and a role that may use that part (_cms/access.js)
     const user = await userOf(env, db, A.verify(A.bearer(req), env, "access"));
     if (!user) throw fail(401, "Please log in again");
@@ -158,6 +167,7 @@ async function route_(ctx, method, seg, body) {
   if (a === "notices") return notices(ctx, method, b === "all" ? undefined : b, body);
   if (a === "dashboard" && b === "overview") return DASH.overview(ctx, { loadList, readJson, loadSeo: () => SEO.loadSettings(ctx.store.readBuf) });
   if (a === "analytics") return GA.handle(ctx, method, seg, () => pageTitles(ctx), (tag) => saveGoogleTag(ctx, tag));
+  if (a === "seo-report") return REPORT.handle(ctx, method, seg, () => reportData(ctx.store));
   if (a === "content" && b === "pricing") return pricing(ctx, method, c, body);
   if (a === "content" && COLS[b]) return collection(ctx, b, method, c === "all" ? undefined : c, body);
   if (a === "jobs") return jobs(ctx, method, b === "all" ? undefined : b, body);
@@ -188,6 +198,15 @@ async function pageTitles(ctx) {
   for (const x of (p && p.posts) || []) o["/blogs/" + x.slug] = x.title;
   for (const x of (j && j.jobs) || []) o["/careers/" + (x.slug || x.id)] = "Job: " + x.title;
   return o;
+}
+
+// what the monthly SEO report needs from the website itself: page names, the sitemap and the blog posts
+async function reportData(store) {
+  const [titles, map, p] = await Promise.all([pageTitles({ store }), store.readBuf("site/sitemap.xml"), readJson(store, "site/api/v1/posts/public@limit=100.json")]);
+  return {
+    titles, domain: SEO.DOMAIN, urls: [...String(map || "").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, "&")),
+    posts: ((p && p.posts) || []).map((x) => ({ title: x.title, path: "/blogs/" + x.slug, at: x.publishedAt }))
+  };
 }
 
 // Settings -> Monitoring: what this server can really measure

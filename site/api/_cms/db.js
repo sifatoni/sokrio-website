@@ -28,7 +28,9 @@ function makeDb(env) {
     counts: async (table) => { const a = (await cmd("HGETALL", K(table))) || [], o = {}; for (let i = 0; i < a.length; i += 2) o[a[i]] = Number(a[i + 1]) || 0; return o; },
     // how many times "key" was tried in the last "seconds"
     hit: async (key, seconds) => { const n = await cmd("INCR", K("try:" + key)); if (n === 1) await cmd("EXPIRE", K("try:" + key), seconds); return n; },
-    clear: (key) => cmd("DEL", K("try:" + key))
+    clear: (key) => cmd("DEL", K("try:" + key)),
+    // true for the first one who asks; the others get false until "seconds" have passed or it is cleared
+    lock: async (key, seconds) => (await cmd("SET", K("try:" + key), "1", "NX", "EX", seconds)) === "OK"
   };
 }
 

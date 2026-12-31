@@ -5,14 +5,16 @@
 //   SMTP_HOST   optional, default smtp.zoho.com        SMTP_PORT  optional, default 465 (SSL)
 //   MAIL_TO     optional, who gets the newsletter sign-ups (comma separated), default SMTP_USER
 //   CONTACT_MAIL_TO optional, who gets the Contact page messages (comma separated), default: Sales, see TO below
+//   SEO_MAIL_TO optional, who gets the monthly SEO report (comma separated), default: see TO below
 //   JOBS_MAIL_TO optional, who gets job applications with the CV attached (comma separated), default: HR, see TO below
 "use strict";
 const tls = require("tls");
 const crypto = require("crypto");
 
-const TO = { contact: "akib@sokrio.com", jobs: "nawshin@sokrio.com" };
+const TO = { contact: "akib@sokrio.com", jobs: "nawshin@sokrio.com", seo: "sahiuddin@sokrio.com, sifat@sokrio.com" };
 const contactTo = (env) => env.CONTACT_MAIL_TO || TO.contact;
 const jobsTo = (env) => env.JOBS_MAIL_TO || TO.jobs;
+const seoTo = (env) => env.SEO_MAIL_TO || TO.seo;
 
 function b64(s) { return Buffer.from(String(s), "utf8").toString("base64"); }
 function hdr(s) { s = String(s).replace(/[\r\n]+/g, " "); return /^[\x20-\x7e]*$/.test(s) ? s : "=?UTF-8?B?" + b64(s) + "?="; }
@@ -20,7 +22,7 @@ function addr(s) { return String(s || "").replace(/[\r\n<>"]/g, "").trim(); }
 
 function configured(env) { return !!(env.SMTP_USER && env.SMTP_PASS); }
 
-// msg = { subject, text, replyTo, to?, attachments?: [{ filename, type, data: Buffer }] }
+// msg = { subject, text, html?, replyTo, to?, attachments?: [{ filename, type, data: Buffer }] }
 // msg.to (comma separated) overrides MAIL_TO, e.g. job applications go to JOBS_MAIL_TO.
 function send(env, msg) {
   const host = env.SMTP_HOST || "smtp.zoho.com", port = Number(env.SMTP_PORT) || 465;
@@ -28,7 +30,13 @@ function send(env, msg) {
   const to = String(msg.to || env.MAIL_TO || env.SMTP_USER).split(",").map(addr).filter(Boolean);
   const wrap = (buf) => buf.toString("base64").replace(/.{1,76}/g, "$&\r\n");
   const files = (msg.attachments || []).filter((a) => a && a.data && a.data.length);
-  const textPart = ["Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", wrap(Buffer.from(String(msg.text), "utf8"))];
+  const plain = ["Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", wrap(Buffer.from(String(msg.text), "utf8"))];
+  let textPart = plain;
+  if (msg.html) {   // the same message twice: mail programs show the last one they can
+    const alt = "sokrio-alt-" + crypto.randomBytes(12).toString("hex");
+    textPart = ["Content-Type: multipart/alternative; boundary=\"" + alt + "\"", "", "--" + alt, ...plain, "--" + alt,
+      "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", wrap(Buffer.from(String(msg.html), "utf8")), "--" + alt + "--", ""];
+  }
   let content;
   if (!files.length) content = textPart;
   else {
@@ -89,4 +97,4 @@ function send(env, msg) {
   });
 }
 
-module.exports = { send, configured, contactTo, jobsTo };
+module.exports = { send, configured, contactTo, jobsTo, seoTo };

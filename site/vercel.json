@@ -2,6 +2,12 @@
   "buildCommand": "rm -rf apidata && mkdir apidata && cp -r api/v1 apidata/v1",
   "cleanUrls": true,
   "trailingSlash": false,
+  "crons": [
+    { "path": "/api/cms/v1/cron/seo-report/1", "schedule": "0 2 * * *" },
+    { "path": "/api/cms/v1/cron/seo-report/2", "schedule": "0 5 * * *" },
+    { "path": "/api/cms/v1/cron/seo-report/3", "schedule": "0 8 * * *" },
+    { "path": "/api/cms/v1/cron/seo-report/4", "schedule": "0 11 * * *" }
+  ],
   "functions": {
     "api/cms.js": {
       "maxDuration": 60

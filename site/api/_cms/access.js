@@ -35,6 +35,7 @@ function mayUse(user, method, seg) {
   if (a === "dashboard") return method === "GET";
   if (a === "content") return has(b === "inquiries" ? "inquiries" : "content");
   if (a === "media" && method === "POST" && b === "upload") return has("media") || has("content") || has("posts");   // picture fields in those screens
+  if (a === "seo-report") return has("analytics");
   if (["posts", "jobs", "media", "notices", "newsletter", "seo", "analytics"].includes(a)) return has(a);
   if (a === "system") return has("settings");
   if (a === "settings") return !["users", "roles"].includes(b) && has("settings");
