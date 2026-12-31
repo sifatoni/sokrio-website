@@ -125,6 +125,8 @@ module.exports = async function handler(req, res) {
     if (seg[0] === "cron" && seg[1] === "seo-report") {
       if (env.CRON_SECRET && req.headers.authorization !== "Bearer " + env.CRON_SECRET) throw fail(401, "Not allowed");
       const r = await REPORT.cron(env, db, () => reportData(makeStore(env)));
+      // only Vercel's own calls carry this; the admin shows when the last one came
+      if (req.headers["x-vercel-cron-schedule"] || /^vercel-cron/i.test(req.headers["user-agent"] || "")) await REPORT.seen(db, r);
       return send(res, r.ok ? 200 : 503, { success: r.ok, did: r.did });
     }
 

@@ -332,6 +332,12 @@ async function cron(env, db, load, clock) {
   } catch (e) { console.error("SEO report not sent:", e); return { ok: false, did: "failed, will try again" }; } finally { await db.clear("seo-report").catch(() => {}); }
 }
 
+// the last time Vercel called, for the admin
+async function seen(db, r) {
+  console.log("SEO report, automatic check: " + r.did);
+  if (db) await db.put("seo-report-auto", "last", { at: new Date().toISOString(), did: r.did, ok: r.ok }).catch(() => {});
+}
+
 async function handle(ctx, method, seg, load) {
   const { env, db, user, q } = ctx, month = seg[1], master = user.role === MASTER;
   if (!db) throw fail(503, NOT_CONNECTED);
@@ -341,7 +347,7 @@ async function handle(ctx, method, seg, load) {
     const saved = (await db.all(TABLE)).sort((a, b) => b.month.localeCompare(a.month)), have = new Set(saved.map((x) => x.month));
     const open = [current, prev].filter((m) => m >= FIRST && !have.has(m)).map((m) => ({ month: m, name: monthName(m), soFar: m === current }));
     const due = prev >= FIRST && !have.has(prev) && Number(today.slice(8)) <= 10 ? prev : current;
-    return { success: true, master, to: MAIL.seoTo(env).split(",").map((x) => x.trim()), mailReady: MAIL.configured(env), next: { month: due, name: monthName(due), day: due === prev ? today : first(shift(due, 1)) },
+    return { success: true, master, to: MAIL.seoTo(env).split(",").map((x) => x.trim()), mailReady: MAIL.configured(env), auto: await db.get("seo-report-auto", "last").catch(() => null), next: { month: due, name: monthName(due), day: due === prev ? today : first(shift(due, 1)) },
       reports: [...open, ...saved.map((x) => ({ month: x.month, name: x.name, sentAt: x.sentAt || null, finalAt: x.finalAt || null }))] };
   }
   if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(month) || month < FIRST || month > current) throw fail(404, "There is no report for this month");
@@ -367,4 +373,4 @@ async function handle(ctx, method, seg, load) {
   throw fail(405, "Not allowed");
 }
 
-module.exports = { handle, cron, build };
+module.exports = { handle, cron, seen, build };

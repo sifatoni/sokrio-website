@@ -1,7 +1,7 @@
 /*
  * Admin -> SEO Report. Written by hand (not built by Next.js), in the same form as the Analytics page.
  * Data: /api/v1/seo-report (api/_cms/report.js makes the report every month and emails it).
- * This folder is cached for a year: after a change give the file a new name (page-sr2.js ...) and change it in
+ * This folder is cached for a year: after a change give the file a new name (page-sr3.js ...) and change it in
  * admin/seo-report/index.html and admin/seo-report/__rsc.txt too.
  */
 (self.webpackChunk_N_E = self.webpackChunk_N_E || []).push([[8820], {
@@ -124,7 +124,8 @@
             h("div", { className: "sr-pick" },
               h("select", { "aria-label": "Month", value: month[0] || "", onChange: function (e) { msg[1](null); month[1](e.target.value); } }, d.reports.map(function (x) { return h("option", { key: x.month, value: x.month }, x.name + (x.soFar ? " (so far)" : "")); })),
               h("div", { className: "sr-s" }, r && r.sentAt ? h("div", null, "Emailed on " + when(r.sentAt), r.finalAt ? ". Final numbers since " + when(r.finalAt).split(",")[0] + "." : ". Final numbers follow on the 5th.") : null,
-                h("div", null, "Next email: ", h("b", null, day(d.next.day)), ", about 8 am, for " + d.next.name + ", to " + d.to.join(" and ") + "."))),
+                h("div", null, "Next email: ", h("b", null, day(d.next.day)), ", about 8 am, for " + d.next.name + ", to " + d.to.join(" and ") + "."),
+                h("div", null, d.auto ? "The automatic check last ran on " + when(d.auto.at) + (d.auto.ok ? "." : ": " + d.auto.did + ".") : "The automatic check has not run yet."))),
             d.master && r ? h("button", { type: "button", className: "btn btn-secondary btn-sm", disabled: sending[0] || !d.mailReady, onClick: mail }, sending[0] ? "Sending\u2026" : "Send by email now") : null) : null,
           d && !d.mailReady ? h("div", { className: "sr-warn" }, "Email is not set up yet (SMTP_USER and SMTP_PASS in Vercel), so the report cannot be sent.") : null,
           msg[0] ? h("div", { className: "sr-warn" + (msg[0][0] ? " sr-good" : ""), role: "status" }, msg[0][1]) : null,
